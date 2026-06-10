@@ -1,0 +1,53 @@
+langcode: en
+status: true
+dependencies: {  }
+id: menu-card
+label: 'Menu Card'
+data:
+  selector: '&'
+  properties: {  }
+  custom_properties:
+    padding: '120px 0'
+    border: '0'
+  children:
+    -
+      selector: .uib-inner-wrapper
+      properties: {  }
+      custom_properties:
+        display: flex
+        margin-bottom: 50px
+        align-items: center
+      children:
+        -
+          selector: svg
+          properties: {  }
+          custom_properties:
+            width: 70px
+            height: 70px
+            fill: '#ffffff'
+          children: {  }
+        -
+          selector: .uib-text-container
+          properties: {  }
+          custom_properties:
+            margin-left: 20px
+          children:
+            -
+              selector: h4
+              properties: {  }
+              custom_properties:
+                letter-spacing: 0%
+                margin: '0 0 15px 0'
+                line-height: 70%
+                font-size: 36px
+                font-weight: '400'
+              children: {  }
+            -
+              selector: p
+              properties: {  }
+              custom_properties:
+                margin: '0'
+                font-size: 20px
+                font-weight: '300'
+                line-height: 120%
+              children: {  }

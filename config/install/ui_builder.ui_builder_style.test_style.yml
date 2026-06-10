@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+id: test_style
+label: 'Test Style'
+data:
+  custom_properties:
+    color: red

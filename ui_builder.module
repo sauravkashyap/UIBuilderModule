@@ -1,0 +1,262 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for UI Builder module.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function ui_builder_theme($existing, $type, $theme, $path) {
+  return [
+    'field__ui_builder_clean' => [
+      'render element' => 'element',
+      'template' => 'field--ui-builder-clean',
+      'base hook' => 'field',
+    ],
+    'block__ui_builder_clean' => [
+      'render element' => 'elements',
+      'template' => 'block--ui-builder-clean',
+      'base hook' => 'block',
+    ],
+    'ui_builder_json_formatter' => [
+      'render element' => 'element',
+      'template' => 'ui-builder-json-formatter',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme_suggestions_field_alter().
+ */
+function ui_builder_theme_suggestions_field_alter(array &$suggestions, array $variables) {
+  if (isset($variables['element']['#field_type']) && $variables['element']['#field_type'] === 'ui_builder_json') {
+    // Add our highly specific suggestion to the end so it takes priority.
+    $suggestions[] = 'field__ui_builder_clean';
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_block_alter().
+ */
+function ui_builder_theme_suggestions_block_alter(array &$suggestions, array $variables) {
+  // Check if the block contains our ui_builder_json field.
+  // Layout Builder puts the field render array inside 'content'.
+  if (isset($variables['elements']['content']['#field_type']) && $variables['elements']['content']['#field_type'] === 'ui_builder_json') {
+    // Add our highly specific block suggestion to strip the block wrappers.
+    $suggestions[] = 'block__ui_builder_clean';
+  }
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node forms.
+ *
+ * When a content type has a ui_builder_json field, we take over the form:
+ * - Hide body, tags, image, and other standard fields
+ * - Hide revision, authoring, URL alias, and comment settings
+ * - Hide Drupal's native form-actions (Save/Preview/Delete)
+ * - Add a CSS class for targeted styling
+ *
+ * This mirrors Acquia Site Studio's behavior: only the title field
+ * and the Layout Canvas builder are visible on the node edit form.
+ */
+function ui_builder_form_node_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+  /** @var \Drupal\node\NodeInterface $node */
+  $node = $form_state->getFormObject()->getEntity();
+  $bundle = $node->bundle();
+
+  // Check if this content type has a ui_builder_json field.
+  $field_definitions = \Drupal::service('entity_field.manager')
+    ->getFieldDefinitions('node', $bundle);
+
+  $has_ui_builder = FALSE;
+  foreach ($field_definitions as $field_name => $definition) {
+    if ($definition->getType() === 'ui_builder_json') {
+      $has_ui_builder = TRUE;
+      break;
+    }
+  }
+
+  if (!$has_ui_builder) {
+    return;
+  }
+
+  // Add CSS class so our stylesheet can target this form.
+  $form['#attributes']['class'][] = 'ui-builder-node-form';
+
+  // Hide standard content fields — Site Studio style takeover.
+  $fields_to_hide = [
+    'body',
+    'field_tags',
+    'field_image',
+    'field_metatag',
+    'field_width',
+    'field_height',
+  ];
+  foreach ($fields_to_hide as $field_name) {
+    if (isset($form[$field_name])) {
+      $form[$field_name]['#access'] = FALSE;
+    }
+  }
+
+  // Hide sidebar/advanced sections to remove "Revision log message" etc.
+  $sections_to_hide = [
+    'revision_information',
+    'revision_log',
+    'revision',
+    'path',
+    'author',
+    'options',
+    'comment',
+    'menu',
+  ];
+  foreach ($sections_to_hide as $section) {
+    if (isset($form[$section])) {
+      $form[$section]['#access'] = FALSE;
+    }
+  }
+
+  // Inject CSS to hide specific elements by placeholder if they slip through.
+  $form['#attached']['html_head'][] = [
+    [
+      '#tag' => 'style',
+      '#value' => '
+        input[placeholder="e.g. 100% or 200px"],
+        input[placeholder="e.g. auto or 150px"],
+        .field--name-revision-log,
+        #edit-revision-log-wrapper {
+          display: none !important;
+        }
+      ',
+    ],
+    'ui_builder_cleanup_styles',
+  ];
+
+  // Hide Drupal's form actions — the React builder handles saving.
+  //   $form['actions']['#access'] = FALSE;
+  // }
+}
+
+function ui_builder_page_attachments(array &$attachments) {
+  // Always attach custom styles if they exist.
+  $attachments['#attached']['library'][] = 'ui_builder/custom_styles';
+
+  // Only attach layout defaults on frontend routes (non-admin).
+  if (!\Drupal::service('router.admin_context')->isAdminRoute()) {
+    $attachments['#attached']['library'][] = 'ui_builder/frontend_defaults';
+    $attachments['#attached']['library'][] = 'ui_builder/ui_builder_slider';
+    $attachments['#attached']['library'][] = 'ui_builder/ui_builder_fontawesome';
+    
+    if (\Drupal::currentUser()->hasPermission('administer ui builder styles')) {
+      $attachments['#attached']['library'][] = 'ui_builder/frontend_styler';
+      // Attach CSRF token and breakpoints so the popup can authenticate save requests.
+      $config = \Drupal::config('ui_builder.base_styles');
+      $breakpoints = [
+        'tablet' => $config->get('tablet_breakpoint') ?: '1024px',
+        'mobile' => $config->get('mobile_breakpoint') ?: '767px',
+      ];
+      $attachments['#attached']['drupalSettings']['ui_builder']['csrf_token'] = \Drupal::csrfToken()->get('rest');
+      $attachments['#attached']['drupalSettings']['ui_builder']['breakpoints'] = $breakpoints;
+    }
+  }
+}
+
+/**
+ * Implements hook_page_bottom().
+ */
+function ui_builder_page_bottom(array &$page_bottom) {
+  if (!\Drupal::service('router.admin_context')->isAdminRoute() && \Drupal::currentUser()->hasPermission('administer ui builder styles')) {
+    $page_bottom['ui_builder_frontend_styler'] = [
+      '#markup' => '<div id="ui-builder-frontend-styler-root"></div>',
+    ];
+  }
+}
+
+/**
+ * Implements hook_library_info_alter().
+ */
+function ui_builder_library_info_alter(&$libraries, $extension) {
+  if ($extension === 'ui_builder' && isset($libraries['frontend_defaults'])) {
+    // Set a very high weight to ensure it loads after theme CSS.
+    // CSS_AGGREGATE_THEME is usually 100, so 1000 is very safe.
+    if (isset($libraries['frontend_defaults']['css']['theme'])) {
+      foreach ($libraries['frontend_defaults']['css']['theme'] as $path => $options) {
+        $libraries['frontend_defaults']['css']['theme'][$path]['weight'] = 1000;
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_library_info_build().
+ *
+ * Dynamically registers the custom_styles library pointing to the compiled
+ * CSS file in public://. Static .libraries.yml cannot use stream wrappers
+ * like public://, so we must resolve the real path here.
+ */
+function ui_builder_library_info_build() {
+  $libraries = [];
+
+  $uri = 'public://ui_builder/uib-styles.css';
+  if (file_exists($uri)) {
+    // generateString() returns a root-relative URL like
+    // /sites/default/files/ui_builder/uib-styles.css
+    $url = \Drupal::service('file_url_generator')->generateString($uri);
+    $url .= '?v=' . filemtime($uri);
+
+    $libraries['custom_styles'] = [
+      'css' => [
+        'theme' => [
+          $url => [
+            'type' => 'external',
+            'preprocess' => FALSE,
+            'weight' => 1200,
+          ],
+        ],
+      ],
+    ];
+  }
+
+  return $libraries;
+}
+
+/**
+ * Implements hook_node_insert().
+ */
+function ui_builder_node_insert(\Drupal\node\NodeInterface $node) {
+  ui_builder_save_instance_styles($node);
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function ui_builder_node_update(\Drupal\node\NodeInterface $node) {
+  ui_builder_save_instance_styles($node);
+}
+
+/**
+ * Helper to save instance styles to a file.
+ */
+function ui_builder_save_instance_styles(\Drupal\node\NodeInterface $node) {
+  foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+    if ($definition->getType() === 'ui_builder_json') {
+      $items = $node->get($field_name);
+      foreach ($items as $item) {
+        if (empty($item->value)) continue;
+        
+        $json_data = json_decode($item->value, TRUE);
+        if (json_last_error() === JSON_ERROR_NONE && is_array($json_data)) {
+          $css = \Drupal::service('ui_builder.css_compiler')->compileInstanceStyles($json_data);
+          if ($css) {
+            $directory = 'public://ui_builder';
+            \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
+            
+            $filename = $directory . '/uib-node-' . $node->id() . '-' . $field_name . '.css';
+            \Drupal::service('file_system')->saveData($css, $filename, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
+          }
+        }
+      }
+    }
+  }
+}

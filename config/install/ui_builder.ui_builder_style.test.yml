@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies: {  }
+id: test
+label: test
+data:
+  selector: '&'
+  properties: {  }
+  custom_properties:
+    color: red
+    'tablet:color': blue
+    'mobile:color': pink
+  children: {  }

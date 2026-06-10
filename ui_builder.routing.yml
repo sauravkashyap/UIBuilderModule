@@ -1,0 +1,142 @@
+entity.ui_builder_component.collection:
+  path: '/admin/ui-builder/components'
+  defaults:
+    _entity_list: 'ui_builder_component'
+    _title: 'Components'
+  requirements:
+    _permission: 'administer ui builder components'
+
+entity.ui_builder_component.add_form:
+  path: '/admin/ui-builder/components/add'
+  defaults:
+    _entity_form: 'ui_builder_component.add'
+    _title: 'Add Component'
+  requirements:
+    _permission: 'administer ui builder components'
+
+entity.ui_builder_component.edit_form:
+  path: '/admin/ui-builder/components/{ui_builder_component}'
+  defaults:
+    _entity_form: 'ui_builder_component.edit'
+    _title: 'Edit Component'
+  requirements:
+    _permission: 'administer ui builder components'
+
+entity.ui_builder_component.delete_form:
+  path: '/admin/ui-builder/components/{ui_builder_component}/delete'
+  defaults:
+    _entity_form: 'ui_builder_component.delete'
+    _title: 'Delete Component'
+  requirements:
+    _permission: 'administer ui builder components'
+
+ui_builder.base_styles:
+  path: '/admin/ui-builder/base-styles'
+  defaults:
+    _form: '\Drupal\ui_builder\Form\BaseStylesForm'
+    _title: 'Base Styles (Style Guide)'
+  requirements:
+    _permission: 'administer ui builder components'
+
+ui_builder.upload:
+  path: '/ui-builder/upload'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UploadController::upload'
+  methods: [POST]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.list_images:
+  path: '/ui-builder/images'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UploadController::list'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.save_component:
+  path: '/api/ui-builder/component/save'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::saveComponent'
+  methods: [POST]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.save_style:
+  path: '/api/ui-builder/style/save'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::saveStyle'
+  requirements:
+    _permission: 'administer ui builder styles'
+
+ui_builder.list_components:
+  path: '/api/ui-builder/components'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listComponents'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.list_styles:
+  path: '/api/ui-builder/styles'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listStyles'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.preview:
+  path: '/api/ui-builder/preview'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderPreviewController::preview'
+  methods: [POST]
+  requirements:
+    _permission: 'access content'
+
+entity.ui_builder_style.collection:
+  path: '/admin/ui-builder/styles'
+  defaults:
+    _entity_list: 'ui_builder_style'
+    _title: 'Custom Styles'
+  requirements:
+    _permission: 'administer ui builder styles'
+
+entity.ui_builder_style.add_form:
+  path: '/admin/ui-builder/styles/add'
+  defaults:
+    _entity_form: 'ui_builder_style.add'
+    _title: 'Add Style'
+  requirements:
+    _permission: 'administer ui builder styles'
+
+entity.ui_builder_style.edit_form:
+  path: '/admin/ui-builder/styles/{ui_builder_style}'
+  defaults:
+    _entity_form: 'ui_builder_style.edit'
+    _title: 'Edit Style'
+  requirements:
+    _permission: 'administer ui builder styles'
+
+entity.ui_builder_style.delete_form:
+  path: '/admin/ui-builder/styles/{ui_builder_style}/delete'
+  defaults:
+    _entity_form: 'ui_builder_style.delete'
+    _title: 'Delete Style'
+  requirements:
+    _permission: 'administer ui builder styles'
+
+ui_builder.list_blocks:
+  path: '/api/ui-builder/blocks'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listBlocks'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+ui_builder.list_menus:
+  path: '/api/ui-builder/menus'
+  defaults:
+    _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listMenus'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
