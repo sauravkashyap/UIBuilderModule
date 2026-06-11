@@ -25,3 +25,10 @@ entity.ui_builder_style.collection:
   description: 'Manage custom CSS styles for the UI Builder.'
   route_name: entity.ui_builder_style.collection
   weight: 30
+
+ui_builder.export_import:
+  title: 'Export / Import'
+  parent: ui_builder.admin_menu
+  description: 'Export or import UI Builder pages and media.'
+  route_name: ui_builder.export_import
+  weight: 40

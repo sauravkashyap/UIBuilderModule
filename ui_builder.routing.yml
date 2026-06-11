@@ -140,3 +140,11 @@ ui_builder.list_menus:
   methods: [GET]
   requirements:
     _permission: 'access content'
+
+ui_builder.export_import:
+  path: '/admin/ui-builder/export-import'
+  defaults:
+    _form: '\Drupal\ui_builder\Form\ExportImportForm'
+    _title: 'Export / Import Page'
+  requirements:
+    _permission: 'administer ui builder components'
