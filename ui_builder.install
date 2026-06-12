@@ -51,6 +51,8 @@ function ui_builder_install() {
 
   // 2. Install the UI Builder theme and set it as the default theme.
   try {
+    // Clear PHP file system stat cache so the web server sees the new folder.
+    clearstatcache(TRUE);
     // Clear theme cache so Drupal registers the newly downloaded theme.
     \Drupal::service('extension.list.theme')->reset();
     \Drupal::service('theme_handler')->refreshInfo();
@@ -61,7 +63,7 @@ function ui_builder_install() {
       ->set('default', $theme_name)
       ->save();
   } catch (\Exception $e) {
-    \Drupal::messenger()->addError(t('Could not automatically install the UI Builder Theme.'));
+    \Drupal::messenger()->addError(t('Could not automatically install the UI Builder Theme: @message', ['@message' => $e->getMessage()]));
   }
 
   // Try to automatically install the Node modules for the React app
