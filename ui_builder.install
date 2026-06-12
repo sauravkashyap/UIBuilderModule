@@ -9,6 +9,60 @@
  * Implements hook_install().
  */
 function ui_builder_install() {
+  $theme_name = 'ui_builder_theme';
+  $theme_path = DRUPAL_ROOT . '/themes/custom/' . $theme_name;
+
+  // 1. Download and extract the theme if it doesn't exist.
+  if (!is_dir($theme_path)) {
+    try {
+      $zip_url = 'https://github.com/sauravkashyap/UIBuilderTheme/archive/refs/heads/master.zip';
+      $temp_zip = \Drupal::service('file_system')->getTempDirectory() . '/' . $theme_name . '.zip';
+      
+      // Download the zip file.
+      \Drupal::httpClient()->request('GET', $zip_url, ['sink' => $temp_zip]);
+      
+      // Extract the zip file.
+      if (class_exists('ZipArchive')) {
+        $zip = new \ZipArchive();
+        if ($zip->open($temp_zip) === TRUE) {
+          $custom_themes_dir = DRUPAL_ROOT . '/themes/custom';
+          if (!is_dir($custom_themes_dir)) {
+            mkdir($custom_themes_dir, 0755, TRUE);
+          }
+          $zip->extractTo($custom_themes_dir);
+          $zip->close();
+          
+          // Rename the extracted folder from 'UIBuilderTheme-master' to 'ui_builder_theme'.
+          if (is_dir($custom_themes_dir . '/UIBuilderTheme-master')) {
+            rename($custom_themes_dir . '/UIBuilderTheme-master', $theme_path);
+          }
+        }
+      }
+      
+      // Clean up the temp file.
+      if (file_exists($temp_zip)) {
+        unlink($temp_zip);
+      }
+    } catch (\Exception $e) {
+      \Drupal::messenger()->addError(t('Failed to automatically download the UI Builder Theme. You may need to download it manually.'));
+      \Drupal::logger('ui_builder')->error('Failed to download theme: @message', ['@message' => $e->getMessage()]);
+    }
+  }
+
+  // 2. Install the UI Builder theme and set it as the default theme.
+  try {
+    // Clear theme cache so Drupal registers the newly downloaded theme.
+    \Drupal::service('theme_handler')->refreshInfo();
+    
+    \Drupal::service('theme_installer')->install([$theme_name]);
+    \Drupal::configFactory()
+      ->getEditable('system.theme')
+      ->set('default', $theme_name)
+      ->save();
+  } catch (\Exception $e) {
+    \Drupal::messenger()->addError(t('Could not automatically install the UI Builder Theme.'));
+  }
+
   // Try to automatically install the Node modules for the React app
   // when this Drupal module is installed on a new site.
   $module_path = \Drupal::service('extension.list.module')->getPath('ui_builder');
