@@ -73,6 +73,8 @@ function ui_builder_install() {
       ->getEditable('system.theme')
       ->set('default', $theme_name)
       ->save();
+
+    \Drupal::messenger()->addMessage(t('UI Builder Theme successfully installed! <a href=":url">Check here</a> to see the Appearance page.', [':url' => \Drupal\Core\Url::fromRoute('system.themes_page')->toString()]));
   } catch (\Exception $e) {
     \Drupal::messenger()->addError(t('Could not automatically install the UI Builder Theme: @message', ['@message' => $e->getMessage()]));
   }
