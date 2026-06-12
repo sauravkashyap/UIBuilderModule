@@ -53,6 +53,17 @@ function ui_builder_install() {
   try {
     // Clear PHP file system stat cache so the web server sees the new folder.
     clearstatcache(TRUE);
+
+    // Drupal's ExtensionDiscovery statically caches directory scans per request.
+    // We must use Reflection to force it to clear its static memory, otherwise
+    // it refuses to acknowledge the newly extracted theme folder.
+    if (class_exists('\Drupal\Core\Extension\ExtensionDiscovery')) {
+      $reflection = new \ReflectionClass('\Drupal\Core\Extension\ExtensionDiscovery');
+      $property = $reflection->getProperty('files');
+      $property->setAccessible(TRUE);
+      $property->setValue(NULL, []);
+    }
+
     // Clear theme cache so Drupal registers the newly downloaded theme.
     \Drupal::service('extension.list.theme')->reset();
     \Drupal::service('theme_handler')->refreshInfo();
