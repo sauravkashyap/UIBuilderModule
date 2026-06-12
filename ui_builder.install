@@ -52,6 +52,7 @@ function ui_builder_install() {
   // 2. Install the UI Builder theme and set it as the default theme.
   try {
     // Clear theme cache so Drupal registers the newly downloaded theme.
+    \Drupal::service('extension.list.theme')->reset();
     \Drupal::service('theme_handler')->refreshInfo();
     
     \Drupal::service('theme_installer')->install([$theme_name]);
