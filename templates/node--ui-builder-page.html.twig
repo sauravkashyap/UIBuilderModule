@@ -1,0 +1,16 @@
+{#
+/**
+ * @file
+ * Theme override for nodes that use the UI Builder.
+ *
+ * This template bypasses the default node wrappers (like <article>, 
+ * node titles, and author metadata) that themes typically inject.
+ * By rendering {{ content }} inside a clean div, it prevents the active
+ * theme's structural CSS from constraining the UI Builder layout, while
+ * still keeping the global page header, footer, and admin tabs perfectly intact!
+ */
+#}
+{{ attach_library('ui_builder/frontend_defaults') }}
+<div{{ attributes.addClass('ui-builder-node-wrapper') }}>
+  {{ content }}
+</div>

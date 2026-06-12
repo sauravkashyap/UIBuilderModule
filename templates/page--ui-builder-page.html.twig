@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * Theme override for the page level on UI Builder nodes.
+ *
+ * This completely overrides the theme's page.html.twig to provide a
+ * 100% blank canvas. It explicitly removes the theme's Header, Footer,
+ * and layout containers (like Olivero's layout-main-wrapper).
+ *
+ * It ONLY renders the system messages (highlighted) and the main content 
+ * (which contains the Node and usually the View/Edit tabs).
+ */
+#}
+<div class="ui-builder-blank-canvas-page">
+
+  {# 
+    Adding Header and Footer regions per user request.
+    Note: This will likely lack the theme's structural CSS wrappers.
+  #}
+  {% if page.header or page.primary_menu or page.secondary_menu %}
+    <header class="ui-builder-injected-header">
+      {{ page.header }}
+      {{ page.primary_menu }}
+      {{ page.secondary_menu }}
+    </header>
+  {% endif %}
+
+  {# Render any system messages (like "Node saved successfully") #}
+  {% if page.highlighted %}
+    <div class="ui-builder-messages">
+      {{ page.highlighted }}
+    </div>
+  {% endif %}
+
+  {# Render the main content (Node + Tabs) #}
+  <div class="ui-builder-main-region">
+    {{ page.content }}
+  </div>
+
+  {% if page.footer %}
+    <footer class="ui-builder-injected-footer">
+      {{ page.footer }}
+    </footer>
+  {% endif %}
+
+</div>

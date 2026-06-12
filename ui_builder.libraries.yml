@@ -22,11 +22,6 @@ frontend_defaults:
     - core/once
     - core/drupal
 
-dynamic_styles:
-  version: 1.0.0
-  css:
-    theme:
-      public://ui_builder/base_styles.css: { weight: 1050, preprocess: false }
 
 frontend_styler:
   version: 1.0.0
@@ -80,3 +75,9 @@ ui_builder_choices:
   dependencies:
     - core/drupal
     - core/once
+
+admin_styles:
+  version: 1.0.0
+  css:
+    theme:
+      css/ui-builder-admin.css: {}

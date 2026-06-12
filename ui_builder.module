@@ -15,10 +15,25 @@ function ui_builder_theme($existing, $type, $theme, $path) {
       'template' => 'field--ui-builder-clean',
       'base hook' => 'field',
     ],
+    'node__ui_builder_page' => [
+      'render element' => 'elements',
+      'template' => 'node--ui-builder-page',
+      'base hook' => 'node',
+    ],
+    'page__ui_builder_page' => [
+      'render element' => 'elements',
+      'template' => 'page--ui-builder-page',
+      'base hook' => 'page',
+    ],
     'block__ui_builder_clean' => [
       'render element' => 'elements',
       'template' => 'block--ui-builder-clean',
       'base hook' => 'block',
+    ],
+    'region__ui_builder_clean' => [
+      'render element' => 'elements',
+      'template' => 'region--ui-builder-clean',
+      'base hook' => 'region',
     ],
     'ui_builder_json_formatter' => [
       'render element' => 'element',
@@ -47,7 +62,130 @@ function ui_builder_theme_suggestions_block_alter(array &$suggestions, array $va
     // Add our highly specific block suggestion to strip the block wrappers.
     $suggestions[] = 'block__ui_builder_clean';
   }
+
+  // Check if we are on a UI Builder page and this is the main page content block.
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if ($node instanceof \Drupal\node\NodeInterface) {
+    $has_ui_builder = FALSE;
+    foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+      if ($definition->getType() === 'ui_builder_json') {
+        $has_ui_builder = TRUE;
+        break;
+      }
+    }
+    if ($has_ui_builder) {
+      if (isset($variables['elements']['#plugin_id']) && $variables['elements']['#plugin_id'] === 'system_main_block') {
+        $suggestions[] = 'block__ui_builder_clean';
+      }
+    }
+  }
 }
+
+/**
+ * Implements hook_theme_suggestions_region_alter().
+ */
+function ui_builder_theme_suggestions_region_alter(array &$suggestions, array $variables) {
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if ($node instanceof \Drupal\node\NodeInterface) {
+    $has_ui_builder = FALSE;
+    foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+      if ($definition->getType() === 'ui_builder_json') {
+        $has_ui_builder = TRUE;
+        break;
+      }
+    }
+    if ($has_ui_builder) {
+      if (isset($variables['elements']['#region']) && $variables['elements']['#region'] === 'content') {
+        $suggestions[] = 'region__ui_builder_clean';
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_node_alter().
+ */
+function ui_builder_theme_suggestions_node_alter(array &$suggestions, array $variables) {
+  if (isset($variables['elements']['#node']) && $variables['elements']['#node'] instanceof \Drupal\node\NodeInterface) {
+    $node = $variables['elements']['#node'];
+    $has_ui_builder = FALSE;
+    foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+      if ($definition->getType() === 'ui_builder_json') {
+        $has_ui_builder = TRUE;
+        break;
+      }
+    }
+
+    if ($has_ui_builder) {
+      $suggestions[] = 'node__ui_builder_page';
+    }
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_page_alter().
+ */
+function ui_builder_theme_suggestions_page_alter(array &$suggestions, array $variables) {
+  $node = \Drupal::routeMatch()->getParameter('node');
+  if ($node instanceof \Drupal\node\NodeInterface) {
+    $has_ui_builder = FALSE;
+    foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+      if ($definition->getType() === 'ui_builder_json') {
+        $has_ui_builder = TRUE;
+        break;
+      }
+    }
+
+    if ($has_ui_builder) {
+      $suggestions[] = 'page__ui_builder_page';
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_html().
+ * Adds a body class when viewing a UI Builder node to allow targeting theme containers.
+ */
+function ui_builder_preprocess_html(array &$variables) {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  
+  if ($route_name === 'entity.node.canonical' || $route_name === 'entity.node.edit_form' || $route_name === 'node.add') {
+    $node = \Drupal::routeMatch()->getParameter('node');
+    
+    // On node.add route, the parameter is node_type, not node. Let's handle it safely.
+    $has_ui_builder = FALSE;
+    
+    if ($node instanceof \Drupal\node\NodeInterface) {
+      foreach ($node->getFieldDefinitions() as $field_name => $definition) {
+        if ($definition->getType() === 'ui_builder_json') {
+          $has_ui_builder = TRUE;
+          break;
+        }
+      }
+    } elseif ($route_name === 'node.add') {
+      $node_type = \Drupal::routeMatch()->getParameter('node_type');
+      if ($node_type) {
+        $field_definitions = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $node_type->id());
+        foreach ($field_definitions as $field_name => $definition) {
+          if ($definition->getType() === 'ui_builder_json') {
+            $has_ui_builder = TRUE;
+            break;
+          }
+        }
+      }
+    }
+
+    if ($has_ui_builder) {
+      if ($route_name === 'entity.node.canonical') {
+        $variables['attributes']['class'][] = 'ui-builder-active-page';
+      } else {
+        $variables['attributes']['class'][] = 'ui-builder-node-edit';
+      }
+    }
+  }
+}
+
+
 
 /**
  * Implements hook_form_BASE_FORM_ID_alter() for node forms.
@@ -117,6 +255,9 @@ function ui_builder_form_node_form_alter(array &$form, \Drupal\Core\Form\FormSta
     }
   }
 
+  // Attach our admin styling library.
+  $form['#attached']['library'][] = 'ui_builder/admin_styles';
+
   // Inject CSS to hide specific elements by placeholder if they slip through.
   $form['#attached']['html_head'][] = [
     [
@@ -141,6 +282,34 @@ function ui_builder_form_node_form_alter(array &$form, \Drupal\Core\Form\FormSta
 function ui_builder_page_attachments(array &$attachments) {
   // Always attach custom styles if they exist.
   $attachments['#attached']['library'][] = 'ui_builder/custom_styles';
+
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  // Ensure the library is attached on both node add and node edit forms.
+  if ($route_name === 'node.add' || $route_name === 'entity.node.edit_form') {
+    $bundle = NULL;
+    if ($route_name === 'node.add') {
+      $node_type = \Drupal::routeMatch()->getParameter('node_type');
+      if ($node_type instanceof \Drupal\node\NodeTypeInterface) {
+        $bundle = $node_type->id();
+      }
+    }
+    elseif ($route_name === 'entity.node.edit_form') {
+      $node = \Drupal::routeMatch()->getParameter('node');
+      if ($node instanceof \Drupal\node\NodeInterface) {
+        $bundle = $node->bundle();
+      }
+    }
+
+    if (isset($bundle)) {
+      $field_definitions = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', $bundle);
+      foreach ($field_definitions as $field_name => $definition) {
+        if ($definition->getType() === 'ui_builder_json') {
+          $attachments['#attached']['library'][] = 'ui_builder/admin_styles';
+          break;
+        }
+      }
+    }
+  }
 
   // Only attach layout defaults on frontend routes (non-admin).
   if (!\Drupal::service('router.admin_context')->isAdminRoute()) {
@@ -191,19 +360,17 @@ function ui_builder_library_info_alter(&$libraries, $extension) {
 /**
  * Implements hook_library_info_build().
  *
- * Dynamically registers the custom_styles library pointing to the compiled
- * CSS file in public://. Static .libraries.yml cannot use stream wrappers
- * like public://, so we must resolve the real path here.
+ * Dynamically registers libraries pointing to compiled CSS files in public://.
+ * Static .libraries.yml cannot use stream wrappers like public:// safely without
+ * causing 404 MIME type errors if the file doesn't exist yet.
  */
 function ui_builder_library_info_build() {
   $libraries = [];
 
-  $uri = 'public://ui_builder/uib-styles.css';
-  if (file_exists($uri)) {
-    // generateString() returns a root-relative URL like
-    // /sites/default/files/ui_builder/uib-styles.css
-    $url = \Drupal::service('file_url_generator')->generateString($uri);
-    $url .= '?v=' . filemtime($uri);
+  $custom_uri = 'public://ui_builder/uib-styles.css';
+  if (file_exists($custom_uri)) {
+    $url = \Drupal::service('file_url_generator')->generateString($custom_uri);
+    $url .= '?v=' . filemtime($custom_uri);
 
     $libraries['custom_styles'] = [
       'css' => [
@@ -212,6 +379,25 @@ function ui_builder_library_info_build() {
             'type' => 'external',
             'preprocess' => FALSE,
             'weight' => 1200,
+          ],
+        ],
+      ],
+    ];
+  }
+
+  $base_uri = 'public://ui_builder/base_styles.css';
+  if (file_exists($base_uri)) {
+    $url = \Drupal::service('file_url_generator')->generateString($base_uri);
+    $url .= '?v=' . filemtime($base_uri);
+
+    $libraries['dynamic_styles'] = [
+      'version' => '1.0.0',
+      'css' => [
+        'theme' => [
+          $url => [
+            'type' => 'external',
+            'preprocess' => FALSE,
+            'weight' => 1050,
           ],
         ],
       ],
