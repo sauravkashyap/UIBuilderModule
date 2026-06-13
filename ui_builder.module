@@ -20,11 +20,7 @@ function ui_builder_theme($existing, $type, $theme, $path) {
       'template' => 'node--ui-builder-page',
       'base hook' => 'node',
     ],
-    'page__ui_builder_page' => [
-      'render element' => 'elements',
-      'template' => 'page--ui-builder-page',
-      'base hook' => 'page',
-    ],
+
     'block__ui_builder_clean' => [
       'render element' => 'elements',
       'template' => 'block--ui-builder-clean',
@@ -122,25 +118,6 @@ function ui_builder_theme_suggestions_node_alter(array &$suggestions, array $var
   }
 }
 
-/**
- * Implements hook_theme_suggestions_page_alter().
- */
-function ui_builder_theme_suggestions_page_alter(array &$suggestions, array $variables) {
-  $node = \Drupal::routeMatch()->getParameter('node');
-  if ($node instanceof \Drupal\node\NodeInterface) {
-    $has_ui_builder = FALSE;
-    foreach ($node->getFieldDefinitions() as $field_name => $definition) {
-      if ($definition->getType() === 'ui_builder_json') {
-        $has_ui_builder = TRUE;
-        break;
-      }
-    }
-
-    if ($has_ui_builder) {
-      $suggestions[] = 'page__ui_builder_page';
-    }
-  }
-}
 
 /**
  * Implements hook_preprocess_html().
@@ -178,6 +155,8 @@ function ui_builder_preprocess_html(array &$variables) {
     if ($has_ui_builder) {
       if ($route_name === 'entity.node.canonical') {
         $variables['attributes']['class'][] = 'ui-builder-active-page';
+      } elseif ($route_name === 'node.add') {
+        $variables['attributes']['class'][] = 'ui-builder-node-add';
       } else {
         $variables['attributes']['class'][] = 'ui-builder-node-edit';
       }
