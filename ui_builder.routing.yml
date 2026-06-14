@@ -44,7 +44,7 @@ ui_builder.upload:
     _controller: '\Drupal\ui_builder\Controller\UploadController::upload'
   methods: [POST]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.list_images:
   path: '/ui-builder/images'
@@ -52,7 +52,7 @@ ui_builder.list_images:
     _controller: '\Drupal\ui_builder\Controller\UploadController::list'
   methods: [GET]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.save_component:
   path: '/api/ui-builder/component/save'
@@ -60,7 +60,7 @@ ui_builder.save_component:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderController::saveComponent'
   methods: [POST]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.save_style:
   path: '/api/ui-builder/style/save'
@@ -75,7 +75,7 @@ ui_builder.list_components:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listComponents'
   methods: [GET]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.list_styles:
   path: '/api/ui-builder/styles'
@@ -83,7 +83,7 @@ ui_builder.list_styles:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listStyles'
   methods: [GET]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder styles'
 
 ui_builder.preview:
   path: '/api/ui-builder/preview'
@@ -91,7 +91,7 @@ ui_builder.preview:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderPreviewController::preview'
   methods: [POST]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 entity.ui_builder_style.collection:
   path: '/admin/ui-builder/styles'
@@ -131,7 +131,7 @@ ui_builder.list_blocks:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listBlocks'
   methods: [GET]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.list_menus:
   path: '/api/ui-builder/menus'
@@ -139,7 +139,7 @@ ui_builder.list_menus:
     _controller: '\Drupal\ui_builder\Controller\UiBuilderController::listMenus'
   methods: [GET]
   requirements:
-    _permission: 'access content'
+    _permission: 'administer ui builder components'
 
 ui_builder.export_import:
   path: '/admin/ui-builder/export-import'

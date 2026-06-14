@@ -33,6 +33,15 @@ class UploadController extends ControllerBase {
 
     // Save the file.
     $filename = $file_upload->getClientOriginalName();
+    
+    // Validate file extension.
+    $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'mp4', 'webm', 'ogg'];
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    
+    if (!in_array($extension, $allowed_extensions)) {
+      return new JsonResponse(['error' => 'Invalid file extension. Allowed extensions are: ' . implode(', ', $allowed_extensions)], 400);
+    }
+
     // Sanitize filename to avoid issues.
     $filename = \Drupal::service('file_system')->createFilename($filename, $destination);
     
