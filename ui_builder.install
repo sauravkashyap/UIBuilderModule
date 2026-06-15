@@ -15,7 +15,7 @@ function ui_builder_install() {
   // 1. Download and extract the theme if it doesn't exist.
   if (!is_dir($theme_path)) {
     try {
-      $zip_url = 'https://github.com/sauravkashyap/UIBuilderTheme/archive/refs/heads/master.zip';
+      $zip_url = 'https://ftp.drupal.org/files/projects/ui_builder_theme-1.0.x-dev.zip';
       $temp_zip = \Drupal::service('file_system')->getTempDirectory() . '/' . $theme_name . '.zip';
       
       // Download the zip file.
@@ -31,11 +31,6 @@ function ui_builder_install() {
           }
           $zip->extractTo($custom_themes_dir);
           $zip->close();
-          
-          // Rename the extracted folder from 'UIBuilderTheme-master' to 'ui_builder_theme'.
-          if (is_dir($custom_themes_dir . '/UIBuilderTheme-master')) {
-            rename($custom_themes_dir . '/UIBuilderTheme-master', $theme_path);
-          }
         }
       }
       
