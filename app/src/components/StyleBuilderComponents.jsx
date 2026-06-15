@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Monitor, X, Plus, Minus, GripVertical, PlusCircle } from 'lucide-react';
+import { ChevronDown, ChevronRight, Monitor, Tablet, Smartphone, X, Plus, Minus, GripVertical, PlusCircle } from 'lucide-react';
 
 export const STANDARD_PROPS = [
   'font-size', 'font-weight', 'color', 'line-height', 'letter-spacing', 'text-align', 'text-transform', 'font-family',
@@ -187,16 +187,22 @@ export function CustomCssEditor({ customProperties, onChange, newProp, setNewPro
         >
           <Monitor size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> Desktop
         </button>
-        {breakpointKeys.map(key => (
-          <button 
-            key={key}
-            type="button"
-            onClick={() => setActiveDevice(key)}
-            style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', background: activeDevice === key ? '#e6f7ff' : 'none', border: 'none', cursor: 'pointer', color: activeDevice === key ? '#0050b3' : 'var(--text-muted)' }}
-          >
-            {key.charAt(0).toUpperCase() + key.slice(1)}
-          </button>
-        ))}
+        {breakpointKeys.map(key => {
+          let IconComponent = Monitor;
+          if (key === 'tablet') IconComponent = Tablet;
+          else if (key === 'mobile') IconComponent = Smartphone;
+
+          return (
+            <button 
+              key={key}
+              type="button"
+              onClick={() => setActiveDevice(key)}
+              style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px', background: activeDevice === key ? '#e6f7ff' : 'none', border: 'none', cursor: 'pointer', color: activeDevice === key ? '#0050b3' : 'var(--text-muted)' }}
+            >
+              <IconComponent size={12} style={{ verticalAlign: 'middle', marginRight: '4px' }} /> {key.charAt(0).toUpperCase() + key.slice(1)}
+            </button>
+          );
+        })}
 
       </div>
 
