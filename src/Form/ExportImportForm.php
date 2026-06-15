@@ -55,9 +55,9 @@ class ExportImportForm extends FormBase {
       '#type' => 'managed_file',
       '#title' => $this->t('Upload ZIP File'),
       '#upload_validators' => [
-        'file_validate_extensions' => ['zip'],
+        'FileExtension' => ['extensions' => 'zip'],
       ],
-      '#upload_location' => 'private://ui-builder-imports',
+      '#upload_location' => 'temporary://ui-builder-imports',
     ];
 
     $form['import']['import_node'] = [
@@ -92,6 +92,18 @@ class ExportImportForm extends FormBase {
   }
 
   /**
+   * Helper function to dynamically find the UI Builder JSON field name.
+   */
+  private function getUiBuilderFieldName(\Drupal\node\NodeInterface $node) {
+    foreach ($node->getFieldDefinitions() as $field_name => $field_definition) {
+      if ($field_definition->getType() === 'ui_builder_json') {
+        return $field_name;
+      }
+    }
+    return NULL;
+  }
+
+  /**
    * Submit handler for Export.
    */
   public function submitExport(array &$form, FormStateInterface $form_state) {
@@ -109,19 +121,20 @@ class ExportImportForm extends FormBase {
       return;
     }
 
-    if (!$node->hasField('field_layout')) {
-      \Drupal::logger('ui_builder')->error('Export failed: Node @id does not have field_layout.', ['@id' => $node_id]);
+    $field_name = $this->getUiBuilderFieldName($node);
+    if (!$field_name) {
+      \Drupal::logger('ui_builder')->error('Export failed: Node @id does not have a UI Builder JSON field.', ['@id' => $node_id]);
       $this->messenger()->addError($this->t('The selected node does not have a UI Builder JSON field.'));
       return;
     }
 
-    if ($node->get('field_layout')->isEmpty()) {
-      \Drupal::logger('ui_builder')->error('Export failed: Node @id has an empty field_layout.', ['@id' => $node_id]);
+    if ($node->get($field_name)->isEmpty()) {
+      \Drupal::logger('ui_builder')->error('Export failed: Node @id has an empty UI Builder JSON field.', ['@id' => $node_id]);
       $this->messenger()->addError($this->t('The UI Builder JSON field is empty on this node.'));
       return;
     }
 
-    $json_string = $node->get('field_layout')->value;
+    $json_string = $node->get($field_name)->value;
 
     // Find all FIDs and MIDs in the JSON using regex
     preg_match_all('/"fid"\s*:\s*"?(\d+)"?/', $json_string, $fid_matches);
@@ -273,16 +286,21 @@ class ExportImportForm extends FormBase {
    * Submit handler for Import.
    */
   public function submitImport(array &$form, FormStateInterface $form_state) {
+    \Drupal::logger('ui_builder')->notice('Form values: <pre>' . print_r($form_state->getValues(), TRUE) . '</pre>');
     $file_ids = $form_state->getValue('import_file');
     $node_id = $form_state->getValue('import_node');
 
     if (empty($file_ids) || empty($node_id)) {
-      $this->messenger()->addError($this->t('Please provide both a ZIP file and a destination Node.'));
+      $this->messenger()->addError($this->t('Please provide both a ZIP file and a destination Node. file_ids: @file_ids, node_id: @node_id', [
+        '@file_ids' => print_r($file_ids, TRUE),
+        '@node_id' => print_r($node_id, TRUE),
+      ]));
       return;
     }
 
     $node = Node::load($node_id);
-    if (!$node || !$node->hasField('field_layout')) {
+    $field_name = $node ? $this->getUiBuilderFieldName($node) : NULL;
+    if (!$node || !$field_name) {
       $this->messenger()->addError($this->t('The selected node does not have a UI Builder JSON field.'));
       return;
     }
@@ -294,7 +312,7 @@ class ExportImportForm extends FormBase {
     }
 
     $zip_path = \Drupal::service('file_system')->realpath($zip_file->getFileUri());
-    $extract_dir = \Drupal::service('file_system')->realpath('private://ui-builder-imports/extract_' . time());
+    $extract_dir = \Drupal::service('file_system')->realpath('temporary://ui-builder-imports/extract_' . time());
     \Drupal::service('file_system')->prepareDirectory($extract_dir, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
 
     $zip = new \ZipArchive();
@@ -349,13 +367,13 @@ class ExportImportForm extends FormBase {
               $bundles = \Drupal::service('entity_type.bundle.info')->getBundleInfo('media');
               if (isset($bundles[$bundle])) {
                 try {
-                  $field_name = $is_video ? 'field_media_video_file' : 'field_media_image';
+                  $media_field_name = $is_video ? 'field_media_video_file' : 'field_media_image';
                   $media_data = [
                     'bundle' => $bundle,
                     'uid' => \Drupal::currentUser()->id(),
                     'name' => $safe_filename,
                   ];
-                  $media_data[$field_name] = [
+                  $media_data[$media_field_name] = [
                     'target_id' => $new_file->id(),
                     'alt' => $safe_filename,
                   ];
@@ -387,7 +405,7 @@ class ExportImportForm extends FormBase {
       }
     }
 
-    $node->set('field_layout', $json_string);
+    $node->set($field_name, $json_string);
     $node->save();
 
     $this->messenger()->addMessage($this->t('Successfully imported UI Builder layout and media to node @id.', ['@id' => $node->id()]));
