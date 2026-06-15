@@ -28,15 +28,15 @@
 > Make sure you are running **Drupal 10** or **Drupal 11**.
 
 1. **Download & Place the Module**
-   Download the `ui_builder_module.zip` and extract it into your Drupal installation under:
+   Download the `ui_page_builder_module.zip` and extract it into your Drupal installation under:
    ```text
-   /web/modules/contrib/ui_builder
+   /web/modules/contrib/ui_page_builder
    ```
 
 2. **Enable the Module**
    You can enable it via the Drupal Admin interface (**Extend** > search for **UI Builder**) or using Drush:
    ```bash
-   drush en ui_builder
+   drush en ui_page_builder
    ```
    > [!TIP]
    > The UI Builder will automatically detect and install its required dependencies (`media`, `file`, `image`) for you!

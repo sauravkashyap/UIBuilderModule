@@ -143,7 +143,7 @@ function App({ mode, initialLayout, initialSchema, availableComponents: initialC
   // Helper to get Drupal CSRF headers for authenticated requests
   const getCsrfHeaders = () => ({
     'Content-Type': 'application/json',
-    'X-CSRF-Token': window.drupalSettings?.ui_builder?.csrf_token || '',
+    'X-CSRF-Token': window.drupalSettings?.ui_page_builder?.csrf_token || '',
   });
 
   // Fetch custom styles from Drupal

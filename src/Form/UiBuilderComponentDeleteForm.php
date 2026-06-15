@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Form;
+namespace Drupal\ui_page_builder\Form;
 
 use Drupal\Core\Entity\EntityDeleteForm;
 use Drupal\Core\Form\FormStateInterface;
@@ -14,7 +14,7 @@ class UiBuilderComponentDeleteForm extends EntityDeleteForm {
   /**
    * The usage tracker service.
    *
-   * @var \Drupal\ui_builder\Service\UsageTracker
+   * @var \Drupal\ui_page_builder\Service\UsageTracker
    */
   protected $usageTracker;
 
@@ -23,7 +23,7 @@ class UiBuilderComponentDeleteForm extends EntityDeleteForm {
    */
   public static function create(ContainerInterface $container) {
     $instance = parent::create($container);
-    $instance->usageTracker = $container->get('ui_builder.usage_tracker');
+    $instance->usageTracker = $container->get('ui_page_builder.usage_tracker');
     return $instance;
   }
 

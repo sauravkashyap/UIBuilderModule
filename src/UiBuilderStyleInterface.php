@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder;
+namespace Drupal\ui_page_builder;
 
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 

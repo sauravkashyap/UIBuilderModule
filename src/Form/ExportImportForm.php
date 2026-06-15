@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Form;
+namespace Drupal\ui_page_builder\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -18,7 +18,7 @@ class ExportImportForm extends FormBase {
    * {@inheritdoc}
    */
   public function getFormId() {
-    return 'ui_builder_export_import_form';
+    return 'ui_page_builder_export_import_form';
   }
 
   /**
@@ -96,7 +96,7 @@ class ExportImportForm extends FormBase {
    */
   private function getUiBuilderFieldName(\Drupal\node\NodeInterface $node) {
     foreach ($node->getFieldDefinitions() as $field_name => $field_definition) {
-      if ($field_definition->getType() === 'ui_builder_json') {
+      if ($field_definition->getType() === 'ui_page_builder_json') {
         return $field_name;
       }
     }
@@ -109,27 +109,27 @@ class ExportImportForm extends FormBase {
   public function submitExport(array &$form, FormStateInterface $form_state) {
     $node_id = $form_state->getValue('export_node');
     if (empty($node_id)) {
-      \Drupal::logger('ui_builder')->error('Export failed: No node selected.');
+      \Drupal::logger('ui_page_builder')->error('Export failed: No node selected.');
       $this->messenger()->addError($this->t('Please select a node to export.'));
       return;
     }
 
     $node = Node::load($node_id);
     if (!$node) {
-      \Drupal::logger('ui_builder')->error('Export failed: Node @id could not be loaded.', ['@id' => $node_id]);
+      \Drupal::logger('ui_page_builder')->error('Export failed: Node @id could not be loaded.', ['@id' => $node_id]);
       $this->messenger()->addError($this->t('The selected node could not be loaded.'));
       return;
     }
 
     $field_name = $this->getUiBuilderFieldName($node);
     if (!$field_name) {
-      \Drupal::logger('ui_builder')->error('Export failed: Node @id does not have a UI Builder JSON field.', ['@id' => $node_id]);
+      \Drupal::logger('ui_page_builder')->error('Export failed: Node @id does not have a UI Builder JSON field.', ['@id' => $node_id]);
       $this->messenger()->addError($this->t('The selected node does not have a UI Builder JSON field.'));
       return;
     }
 
     if ($node->get($field_name)->isEmpty()) {
-      \Drupal::logger('ui_builder')->error('Export failed: Node @id has an empty UI Builder JSON field.', ['@id' => $node_id]);
+      \Drupal::logger('ui_page_builder')->error('Export failed: Node @id has an empty UI Builder JSON field.', ['@id' => $node_id]);
       $this->messenger()->addError($this->t('The UI Builder JSON field is empty on this node.'));
       return;
     }
@@ -260,7 +260,7 @@ class ExportImportForm extends FormBase {
     $export_dir = 'public://ui-builder-exports';
     \Drupal::service('file_system')->prepareDirectory($export_dir, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
     
-    $zip_filename = 'ui_builder_export_node_' . $node->id() . '_' . time() . '.zip';
+    $zip_filename = 'ui_page_builder_export_node_' . $node->id() . '_' . time() . '.zip';
     $zip_path = \Drupal::service('file_system')->realpath($export_dir) . '/' . $zip_filename;
 
     if ($zip->open($zip_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) {
@@ -286,7 +286,7 @@ class ExportImportForm extends FormBase {
    * Submit handler for Import.
    */
   public function submitImport(array &$form, FormStateInterface $form_state) {
-    \Drupal::logger('ui_builder')->notice('Form values: <pre>' . print_r($form_state->getValues(), TRUE) . '</pre>');
+    \Drupal::logger('ui_page_builder')->notice('Form values: <pre>' . print_r($form_state->getValues(), TRUE) . '</pre>');
     $file_ids = $form_state->getValue('import_file');
     $node_id = $form_state->getValue('import_node');
 
@@ -382,7 +382,7 @@ class ExportImportForm extends FormBase {
                   $media->save();
                   $new_mid = $media->id();
                 } catch (\Exception $e) {
-                  \Drupal::logger('ui_builder')->warning('Import: Failed to create media entity: @message', ['@message' => $e->getMessage()]);
+                  \Drupal::logger('ui_page_builder')->warning('Import: Failed to create media entity: @message', ['@message' => $e->getMessage()]);
                 }
               }
             }

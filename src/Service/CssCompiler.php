@@ -1,10 +1,10 @@
 <?php
 
-namespace Drupal\ui_builder\Service;
+namespace Drupal\ui_page_builder\Service;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\File\FileSystemInterface;
-use Drupal\ui_builder\Entity\UiBuilderStyle;
+use Drupal\ui_page_builder\Entity\UiBuilderStyle;
 
 /**
  * Compiles UI Builder Style trees into a CSS file.
@@ -37,11 +37,11 @@ class CssCompiler {
    * Compiles all styles and saves them to a file.
    */
   public function compileAll() {
-    $styles = $this->entityTypeManager->getStorage('ui_builder_style')->loadMultiple();
+    $styles = $this->entityTypeManager->getStorage('ui_page_builder_style')->loadMultiple();
     $css = "/* UI Builder Generated Styles - DO NOT EDIT MANUALLY */\n\n";
 
     foreach ($styles as $style) {
-      /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $style */
+      /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $style */
       $data = $style->getData();
       if (!empty($data)) {
         // Machine name is used as the base class, prefix with uib-
@@ -52,7 +52,7 @@ class CssCompiler {
       }
     }
 
-    $directory = 'public://ui_builder';
+    $directory = 'public://ui_page_builder';
     $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
     $this->fileSystem->saveData($css, $directory . '/uib-styles.css', FileSystemInterface::EXISTS_REPLACE);
 
@@ -81,7 +81,7 @@ class CssCompiler {
       }
       
       if (!empty($node['custom_properties'])) {
-        $config = \Drupal::config('ui_builder.base_styles');
+        $config = \Drupal::config('ui_page_builder.base_styles');
         $breakpoints = [
           'tablet' => $config->get('tablet_breakpoint') ?: '1024px',
           'mobile' => $config->get('mobile_breakpoint') ?: '767px',
@@ -264,7 +264,7 @@ class CssCompiler {
       $current_selector = $parent_selector . ' ' . $current_selector;
     }
 
-    $config = \Drupal::config('ui_builder.base_styles');
+    $config = \Drupal::config('ui_page_builder.base_styles');
     $breakpoints = [
       'tablet' => $config->get('tablet_breakpoint') ?: '1024px',
       'mobile' => $config->get('mobile_breakpoint') ?: '767px',

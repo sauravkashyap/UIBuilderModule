@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    const availableComponents = window.drupalSettings?.ui_builder?.composer?.available_components || [];
+    const availableComponents = window.drupalSettings?.ui_page_builder?.composer?.available_components || [];
 
     createRoot(composerMount).render(
       <StrictMode>

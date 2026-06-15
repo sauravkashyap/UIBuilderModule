@@ -1,8 +1,8 @@
 <?php
 
-namespace Drupal\ui_builder;
+namespace Drupal\ui_page_builder;
 
-use Drupal\ui_builder\Entity\UiBuilderComponent;
+use Drupal\ui_page_builder\Entity\UiBuilderComponent;
 
 class UiBuilderRenderer {
 
@@ -63,7 +63,7 @@ class UiBuilderRenderer {
                   '#tag' => 'style',
                   '#value' => $config_entity->getCss(),
                 ],
-                'ui_builder_css_' . $config_entity->id(),
+                'ui_page_builder_css_' . $config_entity->id(),
               ];
             }
             if ($config_entity->getJavascript()) {
@@ -73,7 +73,7 @@ class UiBuilderRenderer {
                   '#tag' => 'script',
                   '#value' => $config_entity->getJavascript(),
                 ],
-                'ui_builder_js_' . $config_entity->id(),
+                'ui_page_builder_js_' . $config_entity->id(),
               ];
             }
 
@@ -125,7 +125,7 @@ class UiBuilderRenderer {
       ];
 
       if ($is_choices) {
-        $element['#attached']['library'][] = 'ui_builder/ui_builder_choices';
+        $element['#attached']['library'][] = 'ui_page_builder/ui_page_builder_choices';
       }
 
       $attributes = [];
@@ -135,7 +135,7 @@ class UiBuilderRenderer {
         
         static $valid_style_ids = null;
         if ($valid_style_ids === null) {
-          $valid_style_ids = \Drupal::entityQuery('ui_builder_style')->execute();
+          $valid_style_ids = \Drupal::entityQuery('ui_page_builder_style')->execute();
           $valid_style_ids = array_map(fn($id) => str_starts_with($id, 'uib-') ? $id : 'uib-' . $id, $valid_style_ids);
           $valid_style_ids = array_merge($valid_style_ids, [
             'uib-container', 'uib-full-width', 'uib-row', 'uib-section', 'uib-article', 
@@ -379,7 +379,7 @@ class UiBuilderRenderer {
                     
                     // Isolate the block's cache redirect to avoid VariationCache collisions
                     // when multiple blocks (like menus) add active trail contexts to the page.
-                    $element['#cache']['keys'] = ['ui_builder', 'block', hash('sha256', $block_id . serialize($component['props'] ?? []))];
+                    $element['#cache']['keys'] = ['ui_page_builder', 'block', hash('sha256', $block_id . serialize($component['props'] ?? []))];
                     $element[] = $block_build;
                   }
                 } else {
@@ -388,7 +388,7 @@ class UiBuilderRenderer {
               }
             }
           } catch (\Exception $e) {
-            \Drupal::logger('ui_builder')->error('Failed to render block %id: @message', [
+            \Drupal::logger('ui_page_builder')->error('Failed to render block %id: @message', [
               '%id' => $block_id,
               '@message' => $e->getMessage(),
             ]);

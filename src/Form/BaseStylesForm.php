@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Form;
+namespace Drupal\ui_page_builder\Form;
 
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -14,21 +14,21 @@ class BaseStylesForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function getFormId() {
-    return 'ui_builder_base_styles_form';
+    return 'ui_page_builder_base_styles_form';
   }
 
   /**
    * {@inheritdoc}
    */
   protected function getEditableConfigNames() {
-    return ['ui_builder.base_styles'];
+    return ['ui_page_builder.base_styles'];
   }
 
   /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
-    $config = $this->config('ui_builder.base_styles');
+    $config = $this->config('ui_page_builder.base_styles');
 
     $form['help'] = [
       '#markup' => '<p>' . $this->t('Define global base styles for UI Builder elements. These styles act as your project Style Guide and override module defaults.') . '</p>',
@@ -296,7 +296,7 @@ class BaseStylesForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    $config = $this->configFactory()->getEditable('ui_builder.base_styles');
+    $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
     $values = $form_state->getValues();
 
     foreach ($values as $key => $value) {
@@ -336,7 +336,7 @@ class BaseStylesForm extends ConfigFormBase {
    * Generates a physical CSS file from the base styles configuration.
    */
   protected function generateCssFile() {
-    $config = $this->config('ui_builder.base_styles');
+    $config = $this->config('ui_page_builder.base_styles');
     $css = "/* UI Builder Project Overrides — Generated from Admin Form */\n";
     $css .= "/* These styles override the default ui-builder-base.css */\n\n";
 
@@ -402,7 +402,7 @@ class BaseStylesForm extends ConfigFormBase {
       }
     }
 
-    $directory = 'public://ui_builder';
+    $directory = 'public://ui_page_builder';
     \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
     $destination = $directory . '/base_styles.css';
     \Drupal::service('file_system')->saveData($css, $destination, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
@@ -426,7 +426,7 @@ class BaseStylesForm extends ConfigFormBase {
     $name = $trigger['#name'];
     $index = str_replace('delete_', '', $name);
     
-    $config = $this->configFactory()->getEditable('ui_builder.base_styles');
+    $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
     $custom_breakpoints = $config->get('custom_breakpoints') ?: [];
     
     if (isset($custom_breakpoints[$index])) {

@@ -8,14 +8,14 @@
 /**
  * Implements hook_install().
  */
-function ui_builder_install() {
+function ui_page_builder_install() {
   $theme_name = 'ui_builder_theme';
   $theme_path = DRUPAL_ROOT . '/themes/custom/' . $theme_name;
 
   // 1. Download and extract the theme if it doesn't exist.
   if (!is_dir($theme_path)) {
     try {
-      $zip_url = 'https://ftp.drupal.org/files/projects/ui_builder_theme-1.0.x-dev.zip';
+      $zip_url = 'https://ftp.drupal.org/files/projects/ui_page_builder_theme-1.0.x-dev.zip';
       $temp_zip = \Drupal::service('file_system')->getTempDirectory() . '/' . $theme_name . '.zip';
       
       // Download the zip file.
@@ -40,7 +40,7 @@ function ui_builder_install() {
       }
     } catch (\Exception $e) {
       \Drupal::messenger()->addError(t('Failed to automatically download the UI Builder Theme. You may need to download it manually.'));
-      \Drupal::logger('ui_builder')->error('Failed to download theme: @message', ['@message' => $e->getMessage()]);
+      \Drupal::logger('ui_page_builder')->error('Failed to download theme: @message', ['@message' => $e->getMessage()]);
     }
   }
 
@@ -76,7 +76,7 @@ function ui_builder_install() {
 
   // Try to automatically install the Node modules for the React app
   // when this Drupal module is installed on a new site.
-  $module_path = \Drupal::service('extension.list.module')->getPath('ui_builder');
+  $module_path = \Drupal::service('extension.list.module')->getPath('ui_page_builder');
   $app_path = DRUPAL_ROOT . '/' . $module_path . '/app';
 
   if (is_dir($app_path)) {

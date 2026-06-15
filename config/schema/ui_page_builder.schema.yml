@@ -1,4 +1,4 @@
-ui_builder.ui_builder_component.*:
+ui_page_builder.ui_page_builder_component.*:
   type: config_entity
   label: 'UI Builder Component'
   mapping:
@@ -23,7 +23,7 @@ ui_builder.ui_builder_component.*:
     uuid:
       type: string
 
-ui_builder.ui_builder_style.*:
+ui_page_builder.ui_page_builder_style.*:
   type: config_entity
   label: 'UI Builder Style'
   mapping:

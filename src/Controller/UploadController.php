@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Controller;
+namespace Drupal\ui_page_builder\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -78,7 +78,7 @@ class UploadController extends ControllerBase {
             $mid = $media->id();
           } catch (\Exception $e) {
             // Silently fail media creation if it causes an error (e.g. SVG validation).
-            \Drupal::logger('ui_builder')->warning('Failed to create media entity (falling back to file): @message', ['@message' => $e->getMessage()]);
+            \Drupal::logger('ui_page_builder')->warning('Failed to create media entity (falling back to file): @message', ['@message' => $e->getMessage()]);
           }
         }
       }

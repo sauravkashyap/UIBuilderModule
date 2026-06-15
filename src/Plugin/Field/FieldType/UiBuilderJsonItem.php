@@ -1,20 +1,20 @@
 <?php
 
-namespace Drupal\ui_builder\Plugin\Field\FieldType;
+namespace Drupal\ui_page_builder\Plugin\Field\FieldType;
 
 use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\TypedData\DataDefinition;
 
 /**
- * Plugin implementation of the 'ui_builder_json' field type.
+ * Plugin implementation of the 'ui_page_builder_json' field type.
  *
  * @FieldType(
- *   id = "ui_builder_json",
+ *   id = "ui_page_builder_json",
  *   label = @Translation("UI Builder JSON Layout"),
  *   description = @Translation("Stores visual builder layout data as JSON."),
- *   default_widget = "ui_builder_json_widget",
- *   default_formatter = "ui_builder_json_formatter"
+ *   default_widget = "ui_page_builder_json_widget",
+ *   default_formatter = "ui_page_builder_json_formatter"
  * )
  */
 class UiBuilderJsonItem extends FieldItemBase {

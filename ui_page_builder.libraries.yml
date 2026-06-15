@@ -35,11 +35,11 @@ frontend_styler:
     - core/drupal
     - core/drupalSettings
 
-ui_builder_slider:
+ui_page_builder_slider:
   version: 11.0.0
   js:
     js/swiper/swiper-bundle.min.js: { minified: true }
-    js/ui_builder_slider.js: {}
+    js/ui_page_builder_slider.js: {}
   css:
     component:
       css/swiper/swiper-bundle.min.css: { minified: true }
@@ -47,28 +47,28 @@ ui_builder_slider:
     - core/drupal
     - core/once
 
-ui_builder_fontawesome:
+ui_page_builder_fontawesome:
   version: 6.5.2
   css:
     component:
       css/fontawesome/all.min.css: { minified: true }
 
-ui_builder_accordion:
+ui_page_builder_accordion:
   version: 1.0.0
   js:
-    js/ui_builder_accordion.js: {}
+    js/ui_page_builder_accordion.js: {}
   css:
     component:
-      css/ui_builder_accordion.css: {}
+      css/ui_page_builder_accordion.css: {}
   dependencies:
     - core/drupal
     - core/once
 
-ui_builder_choices:
+ui_page_builder_choices:
   version: 11.0.0
   js:
     js/choices/choices.min.js: { minified: true }
-    js/ui_builder_choices.js: {}
+    js/ui_page_builder_choices.js: {}
   css:
     component:
       css/choices/choices.min.css: { minified: true }

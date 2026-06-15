@@ -1,11 +1,11 @@
 <?php
 
-namespace Drupal\ui_builder\Controller;
+namespace Drupal\ui_page_builder\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Drupal\ui_builder\Entity\UiBuilderComponent;
+use Drupal\ui_page_builder\Entity\UiBuilderComponent;
 
 /**
  * Controller for UI Builder actions.
@@ -27,7 +27,7 @@ class UiBuilderController extends ControllerBase {
     $layout_tree = is_string($data['layout_tree']) ? $data['layout_tree'] : json_encode($data['layout_tree']);
     $form_schema = !empty($data['form_schema']) ? (is_string($data['form_schema']) ? $data['form_schema'] : json_encode($data['form_schema'])) : '{}';
 
-    $storage = $this->entityTypeManager()->getStorage('ui_builder_component');
+    $storage = $this->entityTypeManager()->getStorage('ui_page_builder_component');
     $existing = $storage->load($id);
 
     if ($existing) {
@@ -62,7 +62,7 @@ class UiBuilderController extends ControllerBase {
    * Lists all available components.
    */
   public function listComponents() {
-    $storage = $this->entityTypeManager()->getStorage('ui_builder_component');
+    $storage = $this->entityTypeManager()->getStorage('ui_page_builder_component');
     $components = $storage->loadMultiple();
     $result = [];
     foreach ($components as $component) {
@@ -84,11 +84,11 @@ class UiBuilderController extends ControllerBase {
    * dropped by JSON.stringify().
    */
   public function listStyles() {
-    $storage = $this->entityTypeManager()->getStorage('ui_builder_style');
+    $storage = $this->entityTypeManager()->getStorage('ui_page_builder_style');
     $styles = $storage->loadMultiple();
     $result = [];
     foreach ($styles as $style) {
-      /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $style */
+      /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $style */
       $result[] = [
         'id' => $style->id(),
         'label' => $style->label(),
@@ -149,7 +149,7 @@ class UiBuilderController extends ControllerBase {
     $label = $data['label'];
     $style_data = $data['data'] ?? [];
 
-    $storage = $this->entityTypeManager()->getStorage('ui_builder_style');
+    $storage = $this->entityTypeManager()->getStorage('ui_page_builder_style');
 
     if ($old_id && $old_id !== $id) {
       $existing_old = $storage->load($old_id);
@@ -158,7 +158,7 @@ class UiBuilderController extends ControllerBase {
       }
     }
 
-    /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $existing */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $existing */
     $existing = $storage->load($id);
 
     if ($existing) {
@@ -168,7 +168,7 @@ class UiBuilderController extends ControllerBase {
       $status = 'updated';
     }
     else {
-      $style = \Drupal\ui_builder\Entity\UiBuilderStyle::create([
+      $style = \Drupal\ui_page_builder\Entity\UiBuilderStyle::create([
         'id' => $id,
         'label' => $label,
         'data' => $style_data,
@@ -178,7 +178,7 @@ class UiBuilderController extends ControllerBase {
     }
 
     // Trigger CSS compilation after every save.
-    \Drupal::service('ui_builder.css_compiler')->compileAll();
+    \Drupal::service('ui_page_builder.css_compiler')->compileAll();
 
     return new JsonResponse([
       'success' => TRUE,

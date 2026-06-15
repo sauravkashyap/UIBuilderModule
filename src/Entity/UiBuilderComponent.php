@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Entity;
+namespace Drupal\ui_page_builder\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 
@@ -8,20 +8,20 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  * Defines the UI Builder Component entity.
  *
  * @ConfigEntityType(
- *   id = "ui_builder_component",
+ *   id = "ui_page_builder_component",
  *   label = @Translation("UI Builder Component"),
  *   handlers = {
- *     "list_builder" = "Drupal\ui_builder\UiBuilderComponentListBuilder",
+ *     "list_builder" = "Drupal\ui_page_builder\UiBuilderComponentListBuilder",
  *     "form" = {
- *       "add" = "Drupal\ui_builder\Form\UiBuilderComponentForm",
- *       "edit" = "Drupal\ui_builder\Form\UiBuilderComponentForm",
- *       "delete" = "Drupal\ui_builder\Form\UiBuilderComponentDeleteForm"
+ *       "add" = "Drupal\ui_page_builder\Form\UiBuilderComponentForm",
+ *       "edit" = "Drupal\ui_page_builder\Form\UiBuilderComponentForm",
+ *       "delete" = "Drupal\ui_page_builder\Form\UiBuilderComponentDeleteForm"
  *     },
  *     "route_provider" = {
  *       "html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider",
  *     },
  *   },
- *   config_prefix = "ui_builder_component",
+ *   config_prefix = "ui_page_builder_component",
  *   admin_permission = "administer ui builder components",
  *   entity_keys = {
  *     "id" = "id",
@@ -31,8 +31,8 @@ use Drupal\Core\Config\Entity\ConfigEntityBase;
  *   links = {
  *     "collection" = "/admin/structure/ui-builder-components",
  *     "add-form" = "/admin/structure/ui-builder-components/add",
- *     "edit-form" = "/admin/structure/ui-builder-components/{ui_builder_component}",
- *     "delete-form" = "/admin/structure/ui-builder-components/{ui_builder_component}/delete"
+ *     "edit-form" = "/admin/structure/ui-builder-components/{ui_page_builder_component}",
+ *     "delete-form" = "/admin/structure/ui-builder-components/{ui_page_builder_component}/delete"
  *   },
  *   config_export = {
  *     "id",

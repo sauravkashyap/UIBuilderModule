@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Controller;
+namespace Drupal\ui_page_builder\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -48,11 +48,11 @@ class UiBuilderPreviewController extends ControllerBase {
       return new JsonResponse(['error' => 'Invalid JSON data.'], 400);
     }
 
-    /** @var \Drupal\ui_builder\UiBuilderRenderer $uib_renderer */
-    $uib_renderer = \Drupal::service('ui_builder.renderer');
+    /** @var \Drupal\ui_page_builder\UiBuilderRenderer $uib_renderer */
+    $uib_renderer = \Drupal::service('ui_page_builder.renderer');
     
     // Generate the CSS using the CssCompiler
-    $css = \Drupal::service('ui_builder.css_compiler')->compileInstanceStyles($json_data);
+    $css = \Drupal::service('ui_page_builder.css_compiler')->compileInstanceStyles($json_data);
 
     // Build the render array
     $render_array = $uib_renderer->buildRenderArray($json_data);
@@ -85,7 +85,7 @@ class UiBuilderPreviewController extends ControllerBase {
       }
     }
 
-    $module_path = '/' . \Drupal::service('extension.list.module')->getPath('ui_builder');
+    $module_path = '/' . \Drupal::service('extension.list.module')->getPath('ui_page_builder');
     
     $assets_html = '';
     
@@ -94,10 +94,10 @@ class UiBuilderPreviewController extends ControllerBase {
     $assets_html .= '<link rel="stylesheet" href="' . $module_path . '/css/ui-builder-base.css">' . "\n";
     $assets_html .= '<link rel="stylesheet" href="' . $module_path . '/css/fontawesome/all.min.css">' . "\n";
     $assets_html .= '<link rel="stylesheet" href="' . $module_path . '/css/swiper/swiper-bundle.min.css">' . "\n";
-    $assets_html .= '<link rel="stylesheet" href="' . $module_path . '/css/ui_builder_accordion.css">' . "\n";
+    $assets_html .= '<link rel="stylesheet" href="' . $module_path . '/css/ui_page_builder_accordion.css">' . "\n";
 
     // Global custom styles
-    $uri = 'public://ui_builder/uib-styles.css';
+    $uri = 'public://ui_page_builder/uib-styles.css';
     if (file_exists($uri)) {
       $url = \Drupal::service('file_url_generator')->generateString($uri);
       $assets_html .= '<link rel="stylesheet" href="' . $url . '?v=' . filemtime($uri) . '">' . "\n";
@@ -105,8 +105,8 @@ class UiBuilderPreviewController extends ControllerBase {
 
     // JS Assets
     $assets_html .= '<script src="' . $module_path . '/js/swiper/swiper-bundle.min.js"></script>' . "\n";
-    $assets_html .= '<script src="' . $module_path . '/js/ui_builder_slider.js"></script>' . "\n";
-    $assets_html .= '<script src="' . $module_path . '/js/ui_builder_accordion.js"></script>' . "\n";
+    $assets_html .= '<script src="' . $module_path . '/js/ui_page_builder_slider.js"></script>' . "\n";
+    $assets_html .= '<script src="' . $module_path . '/js/ui_page_builder_accordion.js"></script>' . "\n";
     $assets_html .= '<script src="' . $module_path . '/js/aside-toggle.js"></script>' . "\n";
 
     $html = $assets_html . $html;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Form;
+namespace Drupal\ui_page_builder\Form;
 
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
@@ -16,7 +16,7 @@ class UiBuilderStyleForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $style */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $style */
     $style = $this->entity;
 
     $form['label'] = [
@@ -53,7 +53,7 @@ class UiBuilderStyleForm extends EntityForm {
     ];
 
     // React App Mount Point
-    $base_config = \Drupal::config('ui_builder.base_styles');
+    $base_config = \Drupal::config('ui_page_builder.base_styles');
     $breakpoints = [
       'tablet' => $base_config->get('tablet_breakpoint') ?: '1024px',
       'mobile' => $base_config->get('mobile_breakpoint') ?: '767px',
@@ -74,12 +74,12 @@ class UiBuilderStyleForm extends EntityForm {
       ],
       '#attached' => [
         'library' => [
-          'ui_builder/builder_app',
-          'ui_builder/ui_builder_slider',
-          'ui_builder/ui_builder_fontawesome',
+          'ui_page_builder/builder_app',
+          'ui_page_builder/ui_page_builder_slider',
+          'ui_page_builder/ui_page_builder_fontawesome',
         ],
         'drupalSettings' => [
-          'ui_builder' => [
+          'ui_page_builder' => [
             'breakpoints' => $breakpoints,
             'csrf_token' => \Drupal::csrfToken()->get('rest'),
           ],
@@ -105,7 +105,7 @@ class UiBuilderStyleForm extends EntityForm {
       return;
     }
     // Check uniqueness.
-    if (\Drupal\ui_builder\Entity\UiBuilderStyle::load($value)) {
+    if (\Drupal\ui_page_builder\Entity\UiBuilderStyle::load($value)) {
       $form_state->setError($element, t('The machine-readable name %name is already taken.', ['%name' => $value]));
     }
   }
@@ -129,13 +129,13 @@ class UiBuilderStyleForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
-    /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $style */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $style */
     $style = $this->entity;
 
     $status = $style->save();
 
     // Recompile all CSS after saving so changes are immediately reflected on the frontend.
-    \Drupal::service('ui_builder.css_compiler')->compileAll();
+    \Drupal::service('ui_page_builder.css_compiler')->compileAll();
 
     if ($status === SAVED_NEW) {
       $this->messenger()->addMessage($this->t('Created the %label UI Builder Style.', [
@@ -148,7 +148,7 @@ class UiBuilderStyleForm extends EntityForm {
       ]));
     }
 
-    $form_state->setRedirect('entity.ui_builder_style.collection');
+    $form_state->setRedirect('entity.ui_page_builder_style.collection');
   }
 
 }

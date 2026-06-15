@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder\Form;
+namespace Drupal\ui_page_builder\Form;
 
 use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
@@ -17,7 +17,7 @@ class UiBuilderComponentForm extends EntityForm {
   public function form(array $form, FormStateInterface $form_state) {
     $form = parent::form($form, $form_state);
 
-    /** @var \Drupal\ui_builder\Entity\UiBuilderComponent $component */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderComponent $component */
     $component = $this->entity;
 
     $form['label'] = [
@@ -38,7 +38,7 @@ class UiBuilderComponentForm extends EntityForm {
       '#type' => 'machine_name',
       '#default_value' => $id_default,
       '#machine_name' => [
-        'exists' => '\Drupal\ui_builder\Form\UiBuilderComponentForm::exists',
+        'exists' => '\Drupal\ui_page_builder\Form\UiBuilderComponentForm::exists',
       ],
       '#field_prefix' => 'uib_',
       '#disabled' => !$component->isNew(),
@@ -50,9 +50,9 @@ class UiBuilderComponentForm extends EntityForm {
       '#attributes' => ['id' => 'ui-builder-react-app'],
       '#attached' => [
         'library' => [
-          'ui_builder/builder_app',
-          'ui_builder/ui_builder_slider',
-          'ui_builder/ui_builder_fontawesome',
+          'ui_page_builder/builder_app',
+          'ui_page_builder/ui_page_builder_slider',
+          'ui_page_builder/ui_page_builder_fontawesome',
         ],
       ],
       '#weight' => 5,
@@ -111,7 +111,7 @@ class UiBuilderComponentForm extends EntityForm {
    * Checks if a component machine name exists.
    */
   public static function exists($id) {
-    return (bool) \Drupal\ui_builder\Entity\UiBuilderComponent::load('uib_' . $id);
+    return (bool) \Drupal\ui_page_builder\Entity\UiBuilderComponent::load('uib_' . $id);
   }
 
   /**
@@ -133,7 +133,7 @@ class UiBuilderComponentForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
-    /** @var \Drupal\ui_builder\Entity\UiBuilderComponent $component */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderComponent $component */
     $component = $this->entity;
     $status = $component->save();
 
@@ -151,7 +151,7 @@ class UiBuilderComponentForm extends EntityForm {
       ]));
     }
 
-    $form_state->setRedirect('entity.ui_builder_component.collection');
+    $form_state->setRedirect('entity.ui_page_builder_component.collection');
   }
 
   /**
@@ -161,8 +161,8 @@ class UiBuilderComponentForm extends EntityForm {
     /** @var \Drupal\Core\File\FileSystemInterface $file_system */
     $file_system = \Drupal::service('file_system');
     
-    $css_dir = 'public://ui_builder/css';
-    $js_dir = 'public://ui_builder/js';
+    $css_dir = 'public://ui_page_builder/css';
+    $js_dir = 'public://ui_page_builder/js';
 
     $file_system->prepareDirectory($css_dir, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
     $file_system->prepareDirectory($js_dir, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);

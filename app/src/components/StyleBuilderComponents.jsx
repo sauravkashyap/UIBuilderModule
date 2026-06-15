@@ -150,7 +150,7 @@ function PropertyInput({ value, defaultValue, onChange, placeholder, style, onBl
 export function CustomCssEditor({ customProperties, onChange, newProp, setNewProp, newValue, setNewValue, activeDevice = 'desktop', setActiveDevice }) {
 
 
-  const breakpoints = window.drupalSettings?.ui_builder?.breakpoints || { tablet: '1024px', mobile: '767px' };
+  const breakpoints = window.drupalSettings?.ui_page_builder?.breakpoints || { tablet: '1024px', mobile: '767px' };
   const breakpointKeys = Object.keys(breakpoints);
 
   const handleAdd = () => {

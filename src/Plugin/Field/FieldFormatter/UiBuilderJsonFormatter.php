@@ -1,19 +1,19 @@
 <?php
 
-namespace Drupal\ui_builder\Plugin\Field\FieldFormatter;
+namespace Drupal\ui_page_builder\Plugin\Field\FieldFormatter;
 
 use Drupal\Core\Field\FormatterBase;
 use Drupal\Core\Field\FieldItemListInterface;
-use Drupal\ui_builder\Entity\UiBuilderComponent;
+use Drupal\ui_page_builder\Entity\UiBuilderComponent;
 
 /**
- * Plugin implementation of the 'ui_builder_json_formatter' formatter.
+ * Plugin implementation of the 'ui_page_builder_json_formatter' formatter.
  *
  * @FieldFormatter(
- *   id = "ui_builder_json_formatter",
+ *   id = "ui_page_builder_json_formatter",
  *   label = @Translation("UI Builder HTML Renderer"),
  *   field_types = {
- *     "ui_builder_json"
+ *     "ui_page_builder_json"
  *   }
  * )
  */
@@ -25,8 +25,8 @@ class UiBuilderJsonFormatter extends FormatterBase {
   public function viewElements(FieldItemListInterface $items, $langcode) {
     $elements = [];
 
-    /** @var \Drupal\ui_builder\UiBuilderRenderer $renderer */
-    $renderer = \Drupal::service('ui_builder.renderer');
+    /** @var \Drupal\ui_page_builder\UiBuilderRenderer $renderer */
+    $renderer = \Drupal::service('ui_page_builder.renderer');
 
     foreach ($items as $delta => $item) {
       if (!empty($item->value)) {
@@ -37,11 +37,11 @@ class UiBuilderJsonFormatter extends FormatterBase {
           $node = $item->getEntity();
           $node_id = $node->id();
           $field_name = $this->fieldDefinition->getName();
-          $uri = "public://ui_builder/uib-node-$node_id-$field_name.css";
+          $uri = "public://ui_page_builder/uib-node-$node_id-$field_name.css";
           
-          $css = \Drupal::service('ui_builder.css_compiler')->compileInstanceStyles($json_data);
+          $css = \Drupal::service('ui_page_builder.css_compiler')->compileInstanceStyles($json_data);
           if ($css) {
-            $directory = 'public://ui_builder';
+            $directory = 'public://ui_page_builder';
             \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
             \Drupal::service('file_system')->saveData($css, $uri, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
           }
@@ -54,18 +54,18 @@ class UiBuilderJsonFormatter extends FormatterBase {
             'content' => $render_array,
             '#attached' => [
               'library' => [
-                'ui_builder/frontend_defaults',
-                'ui_builder/custom_styles',
-                'ui_builder/dynamic_styles',
+                'ui_page_builder/frontend_defaults',
+                'ui_page_builder/custom_styles',
+                'ui_page_builder/dynamic_styles',
               ],
             ],
           ];
 
           if (strpos($item->value, 'uib-accordion') !== FALSE) {
-            $elements[$delta]['#attached']['library'][] = 'ui_builder/ui_builder_accordion';
+            $elements[$delta]['#attached']['library'][] = 'ui_page_builder/ui_page_builder_accordion';
           }
           if (strpos($item->value, 'swiper') !== FALSE) {
-            $elements[$delta]['#attached']['library'][] = 'ui_builder/ui_builder_slider';
+            $elements[$delta]['#attached']['library'][] = 'ui_page_builder/ui_page_builder_slider';
           }
 
           if (file_exists($uri)) {
@@ -81,7 +81,7 @@ class UiBuilderJsonFormatter extends FormatterBase {
                   'href' => $url,
                 ],
               ],
-              'ui_builder_dynamic_css_' . $delta,
+              'ui_page_builder_dynamic_css_' . $delta,
             ];
           }
         }

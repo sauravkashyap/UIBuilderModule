@@ -1,0 +1,9 @@
+services:
+  ui_page_builder.usage_tracker:
+    class: Drupal\ui_page_builder\Service\UsageTracker
+    arguments: ['@entity_type.manager', '@database']
+  ui_page_builder.css_compiler:
+    class: Drupal\ui_page_builder\Service\CssCompiler
+    arguments: ['@entity_type.manager', '@file_system', '@asset.resolver']
+  ui_page_builder.renderer:
+    class: Drupal\ui_page_builder\UiBuilderRenderer

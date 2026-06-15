@@ -88,8 +88,8 @@ export default function FrontendStyler() {
   const getCsrfToken = () => {
     // The popup window shares the same session - get CSRF token from parent window's drupalSettings
     try {
-      return window.drupalSettings?.ui_builder?.csrf_token 
-        || window.opener?.drupalSettings?.ui_builder?.csrf_token 
+      return window.drupalSettings?.ui_page_builder?.csrf_token 
+        || window.opener?.drupalSettings?.ui_page_builder?.csrf_token 
         || '';
     } catch (e) {
       return '';

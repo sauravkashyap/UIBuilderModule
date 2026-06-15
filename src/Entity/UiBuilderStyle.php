@@ -1,29 +1,29 @@
 <?php
 
-namespace Drupal\ui_builder\Entity;
+namespace Drupal\ui_page_builder\Entity;
 
 use Drupal\Core\Config\Entity\ConfigEntityBase;
-use Drupal\ui_builder\UiBuilderStyleInterface;
+use Drupal\ui_page_builder\UiBuilderStyleInterface;
 
 /**
  * Defines the UI Builder Style entity.
  *
  * @ConfigEntityType(
- *   id = "ui_builder_style",
+ *   id = "ui_page_builder_style",
  *   label = @Translation("UI Builder Style"),
  *   handlers = {
  *     "view_builder" = "Drupal\Core\Entity\EntityViewBuilder",
- *     "list_builder" = "Drupal\ui_builder\UiBuilderStyleListBuilder",
+ *     "list_builder" = "Drupal\ui_page_builder\UiBuilderStyleListBuilder",
  *     "form" = {
- *       "add" = "Drupal\ui_builder\Form\UiBuilderStyleForm",
- *       "edit" = "Drupal\ui_builder\Form\UiBuilderStyleForm",
+ *       "add" = "Drupal\ui_page_builder\Form\UiBuilderStyleForm",
+ *       "edit" = "Drupal\ui_page_builder\Form\UiBuilderStyleForm",
  *       "delete" = "Drupal\Core\Entity\EntityDeleteForm"
  *     },
  *     "route_provider" = {
  *       "html" = "Drupal\Core\Entity\Routing\AdminHtmlRouteProvider",
  *     },
  *   },
- *   config_prefix = "ui_builder_style",
+ *   config_prefix = "ui_page_builder_style",
  *   admin_permission = "administer site configuration",
  *   entity_keys = {
  *     "id" = "id",
@@ -31,10 +31,10 @@ use Drupal\ui_builder\UiBuilderStyleInterface;
  *     "uuid" = "uuid"
  *   },
  *   links = {
- *     "canonical" = "/admin/config/ui-builder/styles/{ui_builder_style}",
+ *     "canonical" = "/admin/config/ui-builder/styles/{ui_page_builder_style}",
  *     "add-form" = "/admin/config/ui-builder/styles/add",
- *     "edit-form" = "/admin/config/ui-builder/styles/{ui_builder_style}/edit",
- *     "delete-form" = "/admin/config/ui-builder/styles/{ui_builder_style}/delete",
+ *     "edit-form" = "/admin/config/ui-builder/styles/{ui_page_builder_style}/edit",
+ *     "delete-form" = "/admin/config/ui-builder/styles/{ui_page_builder_style}/delete",
  *     "collection" = "/admin/config/ui-builder/styles"
  *   },
  *   config_export = {
@@ -88,7 +88,7 @@ class UiBuilderStyle extends ConfigEntityBase implements UiBuilderStyleInterface
   public function postSave(\Drupal\Core\Entity\EntityStorageInterface $storage, $update = TRUE) {
     parent::postSave($storage, $update);
     // Recompile CSS when a style is saved.
-    \Drupal::service('ui_builder.css_compiler')->compileAll();
+    \Drupal::service('ui_page_builder.css_compiler')->compileAll();
   }
 
   /**
@@ -97,7 +97,7 @@ class UiBuilderStyle extends ConfigEntityBase implements UiBuilderStyleInterface
   public static function postDelete(\Drupal\Core\Entity\EntityStorageInterface $storage, array $entities) {
     parent::postDelete($storage, $entities);
     // Recompile CSS when a style is deleted.
-    \Drupal::service('ui_builder.css_compiler')->compileAll();
+    \Drupal::service('ui_page_builder.css_compiler')->compileAll();
   }
 
 }

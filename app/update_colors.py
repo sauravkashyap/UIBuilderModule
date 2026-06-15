@@ -1,6 +1,6 @@
 import re
 
-file_path = '/Users/sauravkumar/Desktop/code/figma-to-code-plugin/cms/web/modules/custom/ui_builder/app/src/App.css'
+file_path = '/Users/sauravkumar/Desktop/code/figma-to-code-plugin/cms/web/modules/custom/ui_page_builder/app/src/App.css'
 with open(file_path, 'r') as f:
     content = f.read()
 

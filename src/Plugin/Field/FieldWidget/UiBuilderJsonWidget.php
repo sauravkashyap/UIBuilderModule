@@ -1,19 +1,19 @@
 <?php
 
-namespace Drupal\ui_builder\Plugin\Field\FieldWidget;
+namespace Drupal\ui_page_builder\Plugin\Field\FieldWidget;
 
 use Drupal\Core\Field\FieldItemListInterface;
 use Drupal\Core\Field\WidgetBase;
 use Drupal\Core\Form\FormStateInterface;
 
 /**
- * Plugin implementation of the 'ui_builder_json_widget' widget.
+ * Plugin implementation of the 'ui_page_builder_json_widget' widget.
  *
  * @FieldWidget(
- *   id = "ui_builder_json_widget",
+ *   id = "ui_page_builder_json_widget",
  *   label = @Translation("UI Builder JSON Editor"),
  *   field_types = {
- *     "ui_builder_json"
+ *     "ui_page_builder_json"
  *   }
  * )
  */
@@ -26,7 +26,7 @@ class UiBuilderJsonWidget extends WidgetBase {
     $value = isset($items[$delta]->value) ? $items[$delta]->value : '[]';
 
     // Load all available components.
-    $storage = \Drupal::entityTypeManager()->getStorage('ui_builder_component');
+    $storage = \Drupal::entityTypeManager()->getStorage('ui_page_builder_component');
     $components = $storage->loadMultiple();
     $component_data = [];
     foreach ($components as $component) {
@@ -38,17 +38,17 @@ class UiBuilderJsonWidget extends WidgetBase {
       ];
     }
 
-    $element['#attached']['library'][] = 'ui_builder/builder_app';
-    $element['#attached']['library'][] = 'ui_builder/frontend_defaults';
-    $element['#attached']['library'][] = 'ui_builder/ui_builder_slider';
-    $element['#attached']['library'][] = 'ui_builder/ui_builder_fontawesome';
-    $element['#attached']['library'][] = 'ui_builder/ui_builder_accordion';
-    $element['#attached']['library'][] = 'ui_builder/ui_builder_choices';
-    $element['#attached']['drupalSettings']['ui_builder']['composer'] = [
+    $element['#attached']['library'][] = 'ui_page_builder/builder_app';
+    $element['#attached']['library'][] = 'ui_page_builder/frontend_defaults';
+    $element['#attached']['library'][] = 'ui_page_builder/ui_page_builder_slider';
+    $element['#attached']['library'][] = 'ui_page_builder/ui_page_builder_fontawesome';
+    $element['#attached']['library'][] = 'ui_page_builder/ui_page_builder_accordion';
+    $element['#attached']['library'][] = 'ui_page_builder/ui_page_builder_choices';
+    $element['#attached']['drupalSettings']['ui_page_builder']['composer'] = [
       'available_components' => $component_data,
     ];
     
-    $base_config = \Drupal::config('ui_builder.base_styles');
+    $base_config = \Drupal::config('ui_page_builder.base_styles');
     $breakpoints = [
       'tablet' => $base_config->get('tablet_breakpoint') ?: '1024px',
       'mobile' => $base_config->get('mobile_breakpoint') ?: '767px',
@@ -61,9 +61,9 @@ class UiBuilderJsonWidget extends WidgetBase {
       }
     }
     
-    $element['#attached']['drupalSettings']['ui_builder']['breakpoints'] = $breakpoints;
+    $element['#attached']['drupalSettings']['ui_page_builder']['breakpoints'] = $breakpoints;
     
-    $element['#attached']['drupalSettings']['ui_builder']['csrf_token'] = \Drupal::csrfToken()->get('rest');
+    $element['#attached']['drupalSettings']['ui_page_builder']['csrf_token'] = \Drupal::csrfToken()->get('rest');
 
     // Wrap the entire widget for CSS targeting and position it right after title.
     $element['#prefix'] = '<div class="ui-builder-widget-wrapper">';

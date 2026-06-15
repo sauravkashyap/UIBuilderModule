@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\ui_builder;
+namespace Drupal\ui_page_builder;
 
 use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Entity\EntityInterface;
@@ -23,7 +23,7 @@ class UiBuilderStyleListBuilder extends ConfigEntityListBuilder {
    * {@inheritdoc}
    */
   public function buildRow(EntityInterface $entity) {
-    /** @var \Drupal\ui_builder\Entity\UiBuilderStyle $entity */
+    /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $entity */
     $row['label'] = $entity->label();
     $row['id'] = $entity->id();
     return $row + parent::buildRow($entity);

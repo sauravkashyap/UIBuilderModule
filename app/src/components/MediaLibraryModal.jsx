@@ -36,7 +36,7 @@ export function MediaLibraryModal({ isOpen, onClose, onSelect, accept = 'image/*
       formData.append('files[image]', file);
 
       try {
-        const csrfToken = window.drupalSettings?.ui_builder?.csrf_token;
+        const csrfToken = window.drupalSettings?.ui_page_builder?.csrf_token;
         const headers = {};
         if (csrfToken) {
           headers['X-CSRF-Token'] = csrfToken;
