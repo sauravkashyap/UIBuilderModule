@@ -1241,15 +1241,25 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 }
 
 .image-placeholder {
-  height: 60px;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 100px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--border-mid);
-  border-radius: 4px;
-  font-size: 10px;
-  color: var(--text-muted);
+  border: 2px dashed #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
   background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.image-placeholder:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .upload-btn {
