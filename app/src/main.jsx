@@ -140,6 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (labelInput) {
         labelInput.value = updatedStyle.label;
       }
+      if (idInput) {
+        idInput.value = updatedStyle.id;
+      }
       // Submit the parent form
       const form = dataInput.closest('form');
       if (form) {
