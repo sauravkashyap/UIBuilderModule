@@ -3,22 +3,12 @@ import App from '../App.jsx';
 
 import { createPortal } from 'react-dom';
 
-function PopupWindow({ isOpen, onClose, children }) {
+function PopupWindow({ externalWindow, onClose, children }) {
   const [container, setContainer] = useState(null);
-  const externalWindow = useRef(null);
 
   useEffect(() => {
-    if (isOpen) {
-      // Open a new browser window (popup)
-      externalWindow.current = window.open('', '', 'width=940,height=570,left=100,top=100,menubar=no,toolbar=no,location=no,status=no');
-      
-      if (!externalWindow.current) {
-        alert("Popup blocked! Please allow popups for this site.");
-        onClose();
-        return;
-      }
-
-      const doc = externalWindow.current.document;
+    if (externalWindow) {
+      const doc = externalWindow.document;
       doc.title = 'UI Builder Styler';
       
       // Ensure relative paths work
@@ -49,41 +39,68 @@ function PopupWindow({ isOpen, onClose, children }) {
       
       setContainer(newContainer);
 
-      // Handle window close
-      externalWindow.current.addEventListener('beforeunload', () => {
-        onClose();
-      });
+      // Handle window close using reliable polling
+      const timer = setInterval(() => {
+        if (externalWindow.closed) {
+          clearInterval(timer);
+          onClose();
+        }
+      }, 500);
+      
+      return () => {
+        clearInterval(timer);
+      };
     } else {
-      if (externalWindow.current) {
-        externalWindow.current.close();
-        externalWindow.current = null;
-      }
       setContainer(null);
     }
-    
-    return () => {
-      if (externalWindow.current) {
-        externalWindow.current.close();
-      }
-    };
-  }, [isOpen]);
+  }, [externalWindow]);
 
-  if (!isOpen || !container) return null;
+  if (!externalWindow || !container) return null;
 
   return createPortal(children, container);
 }
 
+
 export default function FrontendStyler() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [externalWindow, setExternalWindow] = useState(null);
   const [styles, setStyles] = useState([]);
   const [selectedStyle, setSelectedStyle] = useState(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
+    if (externalWindow && !externalWindow.closed) {
       fetchStyles();
     }
-  }, [isOpen]);
+  }, [externalWindow]);
+
+  useEffect(() => {
+    return () => {
+      if (externalWindow && !externalWindow.closed) {
+        externalWindow.close();
+      }
+    };
+  }, [externalWindow]);
+
+  const toggleWindow = () => {
+    if (externalWindow && !externalWindow.closed) {
+      externalWindow.close();
+      setExternalWindow(null);
+    } else {
+      const win = window.open('', '', 'width=940,height=570,left=100,top=100,menubar=no,toolbar=no,location=no,status=no');
+      if (!win) {
+        alert("Popup blocked! Please allow popups for this site.");
+        return;
+      }
+      
+      // Wait for the browser to finish any background asynchronous navigation 
+      // of the about:blank window before handing it to React.
+      setTimeout(() => {
+        if (!win.closed) {
+          setExternalWindow(win);
+        }
+      }, 150);
+    }
+  };
 
   const getCsrfToken = () => {
     // The popup window shares the same session - get CSRF token from parent window's drupalSettings
@@ -164,7 +181,7 @@ export default function FrontendStyler() {
   return (
     <>
       <button 
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleWindow}
         style={{
           position: 'fixed',
           bottom: '20px',
@@ -190,7 +207,7 @@ export default function FrontendStyler() {
         </svg>
       </button>
 
-      <PopupWindow isOpen={isOpen} onClose={() => setIsOpen(false)}>
+      <PopupWindow externalWindow={externalWindow} onClose={() => setExternalWindow(null)}>
         {selectedStyle || isCreatingNew ? (
           <div style={{ flex: 1, position: 'relative', overflow: 'auto', backgroundColor: 'white' }}>
             <App 

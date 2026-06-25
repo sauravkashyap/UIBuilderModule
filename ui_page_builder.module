@@ -259,8 +259,7 @@ function ui_page_builder_form_node_form_alter(array &$form, \Drupal\Core\Form\Fo
 }
 
 function ui_page_builder_page_attachments(array &$attachments) {
-  // Always attach custom styles if they exist.
-  $attachments['#attached']['library'][] = 'ui_page_builder/custom_styles';
+  // Do not attach user fonts to admin pages to prevent overriding the admin theme.
 
   $route_name = \Drupal::routeMatch()->getRouteName();
   // Ensure the library is attached on both node add and node edit forms.
@@ -295,6 +294,9 @@ function ui_page_builder_page_attachments(array &$attachments) {
     $attachments['#attached']['library'][] = 'ui_page_builder/frontend_defaults';
     $attachments['#attached']['library'][] = 'ui_page_builder/ui_page_builder_slider';
     $attachments['#attached']['library'][] = 'ui_page_builder/ui_page_builder_fontawesome';
+    
+    // Attach custom styles (UIB styles) only on the frontend, and attach it LAST.
+    $attachments['#attached']['library'][] = 'ui_page_builder/custom_styles';
     
     if (\Drupal::currentUser()->hasPermission('administer ui builder styles')) {
       $attachments['#attached']['library'][] = 'ui_page_builder/frontend_styler';
@@ -348,16 +350,11 @@ function ui_page_builder_library_info_build() {
 
   $custom_uri = 'public://ui_page_builder/uib-styles.css';
   if (file_exists($custom_uri)) {
-    $url = \Drupal::service('file_url_generator')->generateString($custom_uri);
-    $url .= '?v=' . filemtime($custom_uri);
-
     $libraries['custom_styles'] = [
       'css' => [
         'theme' => [
-          $url => [
-            'type' => 'external',
-            'preprocess' => FALSE,
-            'weight' => 1200,
+          $custom_uri => [
+            'weight' => 9999,
           ],
         ],
       ],
@@ -382,6 +379,8 @@ function ui_page_builder_library_info_build() {
       ],
     ];
   }
+
+
 
   return $libraries;
 }
@@ -423,5 +422,19 @@ function ui_page_builder_save_instance_styles(\Drupal\node\NodeInterface $node) 
         }
       }
     }
+  }
+}
+
+/**
+ * Implements hook_css_alter().
+ * Forces the custom styles to load absolutely last, overriding even theme CSS.
+ */
+function ui_page_builder_css_alter(&$css, \Drupal\Core\Asset\AttachedAssetsInterface $assets) {
+  $custom_uri = 'public://ui_page_builder/uib-styles.css';
+  if (isset($css[$custom_uri])) {
+    // Standard Drupal theme group is 100. Setting this to 9999 creates
+    // a new group at the very end of the array, ensuring it's loaded last.
+    $css[$custom_uri]['group'] = 9999;
+    $css[$custom_uri]['weight'] = 9999;
   }
 }
