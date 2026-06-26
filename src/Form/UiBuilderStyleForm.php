@@ -53,6 +53,18 @@ class UiBuilderStyleForm extends EntityForm {
       ],
     ];
 
+    $form['is_global'] = [
+      '#type' => 'hidden',
+      '#default_value' => method_exists($style, 'isGlobal') && $style->isGlobal() ? '1' : '0',
+      '#attributes' => ['id' => 'edit-is-global'],
+    ];
+
+    $form['global_selector'] = [
+      '#type' => 'hidden',
+      '#default_value' => method_exists($style, 'getGlobalSelector') ? $style->getGlobalSelector() : '',
+      '#attributes' => ['id' => 'edit-global-selector'],
+    ];
+
     // React App Mount Point
     $base_config = \Drupal::config('ui_page_builder.base_styles');
     $breakpoints = [

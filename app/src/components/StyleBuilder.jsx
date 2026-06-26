@@ -60,6 +60,8 @@ export function StyleBuilder({ style, onSave, onBack }) {
   const [selectedNodePath, setSelectedNodePath] = useState(['root']);
   const [label, setLabel] = useState(style.label || style.id);
   const [classId, setClassId] = useState(style.id);
+  const [isGlobal, setIsGlobal] = useState(style.is_global || false);
+  const [globalSelector, setGlobalSelector] = useState(style.global_selector || '');
 
   // Selector tree UI states
   const [editingNodePath, setEditingNodePath] = useState(null);
@@ -283,7 +285,7 @@ export function StyleBuilder({ style, onSave, onBack }) {
     if (style.isInstance) {
       onSave({ ...style, data: finalData });
     } else {
-      onSave({ ...style, label, id: classId || style.id, old_id: style.id, data: finalData });
+      onSave({ ...style, label, id: classId || style.id, old_id: style.id, is_global: isGlobal, global_selector: globalSelector, data: finalData });
     }
   };
 
@@ -390,8 +392,28 @@ export function StyleBuilder({ style, onSave, onBack }) {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <input type="text" value={label} onChange={handleLabelChange} className="style-label-input" placeholder="Enter Style Label" />
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#64748b' }}>
-                    <span>Class:</span><span style={{ fontFamily: 'monospace' }}>.uib-</span>
-                    <input type="text" value={classId} onChange={e => setClassId(slugify(e.target.value))} style={{ border: 'none', background: 'transparent', color: '#64748b', fontFamily: 'monospace', outline: 'none', padding: 0, width: '150px' }} placeholder="class-name" />
+                    {isGlobal ? (
+                      <>
+                        <span>Base Selector:</span>
+                        <input type="text" value={globalSelector} onChange={e => setGlobalSelector(e.target.value)} style={{ border: 'none', background: 'transparent', color: '#64748b', fontFamily: 'monospace', outline: 'none', padding: 0, width: '250px' }} placeholder="e.g. body.my-class" />
+                      </>
+                    ) : (
+                      <>
+                        <span>Class:</span><span style={{ fontFamily: 'monospace' }}>.uib-</span>
+                        <input type="text" value={classId} onChange={e => setClassId(slugify(e.target.value))} style={{ border: 'none', background: 'transparent', color: '#64748b', fontFamily: 'monospace', outline: 'none', padding: 0, width: '150px' }} placeholder="class-name" />
+                      </>
+                    )}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                      <input 
+                        type="checkbox" 
+                        checked={isGlobal} 
+                        onChange={(e) => setIsGlobal(e.target.checked)} 
+                        style={{ margin: 0 }}
+                      />
+                      Global Style (Remove <code style={{background: '#eee', padding: '2px 4px', borderRadius: '3px'}}>uib-</code> prefix)
+                    </label>
                   </div>
                 </div>
               )}

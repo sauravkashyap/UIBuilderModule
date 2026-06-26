@@ -36,5 +36,11 @@ ui_page_builder.ui_page_builder_style.*:
     data:
       type: ignore
       label: 'Style Tree Data'
+    is_global:
+      type: boolean
+      label: 'Is Global Style'
+    global_selector:
+      type: string
+      label: 'Global Selector'
     uuid:
       type: string

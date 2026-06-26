@@ -40,7 +40,9 @@ use Drupal\ui_page_builder\UiBuilderStyleInterface;
  *   config_export = {
  *     "id",
  *     "label",
- *     "data"
+ *     "data",
+ *     "is_global",
+ *     "global_selector"
  *   }
  * )
  */
@@ -68,10 +70,64 @@ class UiBuilderStyle extends ConfigEntityBase implements UiBuilderStyleInterface
   protected $data = [];
 
   /**
+   * Whether this is a global style.
+   *
+   * @var bool
+   */
+  protected $is_global = FALSE;
+
+  /**
+   * The raw selector to use when is_global is true.
+   *
+   * @var string
+   */
+  protected $global_selector = '';
+
+  /**
    * {@inheritdoc}
    */
   public function getData() {
     return $this->data;
+  }
+
+  /**
+   * Returns whether the style is global.
+   *
+   * @return bool
+   */
+  public function isGlobal() {
+    return (bool) $this->is_global;
+  }
+
+  /**
+   * Sets whether the style is global.
+   *
+   * @param bool $is_global
+   * @return $this
+   */
+  public function setIsGlobal($is_global) {
+    $this->is_global = (bool) $is_global;
+    return $this;
+  }
+
+  /**
+   * Returns the global selector.
+   *
+   * @return string
+   */
+  public function getGlobalSelector() {
+    return $this->global_selector;
+  }
+
+  /**
+   * Sets the global selector.
+   *
+   * @param string $global_selector
+   * @return $this
+   */
+  public function setGlobalSelector($global_selector) {
+    $this->global_selector = $global_selector;
+    return $this;
   }
 
   /**

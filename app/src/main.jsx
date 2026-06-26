@@ -107,6 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const dataInput = document.getElementById('ui-builder-style-data-input');
     const labelInput = document.getElementById('edit-label');
     const idInput = document.getElementById('edit-id');
+    const isGlobalInput = document.getElementById('edit-is-global');
+    const globalSelectorInput = document.getElementById('edit-global-selector');
     
     let styleData = null;
     try {
@@ -130,6 +132,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const styleObj = {
       id: idInput ? idInput.value : '',
       label: labelInput ? labelInput.value : '',
+      is_global: isGlobalInput ? (isGlobalInput.value === '1') : false,
+      global_selector: globalSelectorInput ? globalSelectorInput.value : '',
       data: styleData
     };
     
@@ -142,6 +146,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (idInput) {
         idInput.value = updatedStyle.id;
+      }
+      if (isGlobalInput) {
+        isGlobalInput.value = updatedStyle.is_global ? '1' : '0';
+      }
+      if (globalSelectorInput) {
+        globalSelectorInput.value = updatedStyle.global_selector || '';
       }
       // Submit the parent form
       const form = dataInput.closest('form');

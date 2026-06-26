@@ -44,10 +44,16 @@ class CssCompiler {
       /** @var \Drupal\ui_page_builder\Entity\UiBuilderStyle $style */
       $data = $style->getData();
       if (!empty($data)) {
-        // Machine name is used as the base class, prefix with uib-
+        // Machine name is used as the base class, prefix with uib- unless it's a global style
         $id = $style->id();
-        $base_selector = '.' . (str_starts_with($id, 'uib-') ? $id : 'uib-' . $id);
-        $css .= $this->compileNode($base_selector, $data);
+        $is_global = method_exists($style, 'isGlobal') && $style->isGlobal();
+        if ($is_global) {
+          $global_selector = method_exists($style, 'getGlobalSelector') ? $style->getGlobalSelector() : '';
+          $base_selector = !empty($global_selector) ? $global_selector : $id;
+        } else {
+          $base_selector = '.' . (str_starts_with($id, 'uib-') ? $id : 'uib-' . $id);
+        }
+        $css .= $this->compileNode($base_selector, $data, $is_global);
         $css .= "\n";
       }
     }
@@ -65,7 +71,7 @@ class CssCompiler {
   /**
    * Recursively compiles a style node.
    */
-  protected function compileNode($selector, $node) {
+  protected function compileNode($selector, $node, $is_global = FALSE) {
     $css = "";
     
     // Process properties of the current node
@@ -145,12 +151,13 @@ class CssCompiler {
         } elseif (str_starts_with($child_selector, ':')) {
           $resolved_selector = $selector . $child_selector;
         } else {
-          // Prefix class selectors with uib-, leave elements and pseudo-selectors alone
-          $child_selector = $this->prefixSelector($child_selector);
+          // Prefix class selectors with uib-, leave elements and pseudo-selectors alone.
+          // For global styles, we do not prefix child selectors.
+          $child_selector = $is_global ? $child_selector : $this->prefixSelector($child_selector);
           $resolved_selector = $selector . " " . $child_selector;
         }
 
-        $css .= $this->compileNode($resolved_selector, $child);
+        $css .= $this->compileNode($resolved_selector, $child, $is_global);
       }
     }
 
