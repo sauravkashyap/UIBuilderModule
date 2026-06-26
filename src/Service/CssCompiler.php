@@ -69,6 +69,15 @@ class CssCompiler {
   }
 
   /**
+   * Wraps CSS variables starting with -- in var() if they aren't already.
+   */
+  protected function wrapVariables($value) {
+    if (!is_string($value)) return $value;
+    // Regex for: match --word not preceded by var(
+    return preg_replace('/(?<!var\()(--[a-zA-Z0-9\-]+)/', 'var($1)', $value);
+  }
+
+  /**
    * Recursively compiles a style node.
    */
   protected function compileNode($selector, $node, $is_global = FALSE) {
@@ -81,6 +90,7 @@ class CssCompiler {
       if (!empty($node['properties'])) {
         foreach ($node['properties'] as $prop => $value) {
           if (isset($value) && $value !== '') {
+            $value = $this->wrapVariables($value);
             $css .= "  " . $prop . ": " . $value . ";\n";
           }
         }
@@ -122,6 +132,7 @@ class CssCompiler {
 
         // Output base props
         foreach ($base_props as $prop => $value) {
+          $value = $this->wrapVariables($value);
           $css .= "  " . $prop . ": " . $value . ";\n";
         }
 
@@ -130,6 +141,7 @@ class CssCompiler {
           $width = $breakpoints[$key] ?? '0px';
           $css .= "  @media (max-width: $width) {\n";
           foreach ($props as $prop => $value) {
+            $value = $this->wrapVariables($value);
             $css .= "    " . $prop . ": " . $value . ";\n";
           }
           $css .= "  }\n";
@@ -151,9 +163,6 @@ class CssCompiler {
         } elseif (str_starts_with($child_selector, ':')) {
           $resolved_selector = $selector . $child_selector;
         } else {
-          // Prefix class selectors with uib-, leave elements and pseudo-selectors alone.
-          // For global styles, we do not prefix child selectors.
-          $child_selector = $is_global ? $child_selector : $this->prefixSelector($child_selector);
           $resolved_selector = $selector . " " . $child_selector;
         }
 
@@ -164,25 +173,7 @@ class CssCompiler {
     return $css;
   }
 
-  /**
-   * Prefixes CSS class selectors with uib-.
-   *
-   * Class selectors (.hero) become .uib-hero.
-   * Element selectors (h3, p) and pseudo-selectors (:hover) are left as-is.
-   * Already-prefixed classes (.uib-xxx) are not double-prefixed.
-   */
-  protected function prefixSelector($selector) {
-    // If it starts with a dot, it's a class selector
-    if (str_starts_with($selector, '.')) {
-      $class_name = substr($selector, 1);
-      // Don't double-prefix if already starts with uib-
-      if (!str_starts_with($class_name, 'uib-')) {
-        return '.uib-' . $class_name;
-      }
-    }
-    // Elements (h3, p, div) and pseudo-selectors (:hover, ::before) stay as-is
-    return $selector;
-  }
+
 
   /**
    * Compiles instance styles from a layout JSON array.
@@ -290,13 +281,17 @@ class CssCompiler {
     if (!empty($style_data['properties'])) {
       foreach ($style_data['properties'] as $prop => $val) {
         if ($is_col && ($prop === 'max-width' || $prop === 'flex')) continue;
-        if (isset($val) && $val !== '') $base_rules[] = "$prop: $val !important;";
+        if (isset($val) && $val !== '') {
+          $val = $this->wrapVariables($val);
+          $base_rules[] = "$prop: $val !important;";
+        }
       }
     }
 
     if (!empty($style_data['custom_properties'])) {
       foreach ($style_data['custom_properties'] as $prop => $val) {
         if (!isset($val) || $val === '') continue;
+        $val = $this->wrapVariables($val);
 
         $matched = false;
         foreach ($breakpoints as $key => $width) {

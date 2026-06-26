@@ -44,3 +44,21 @@ ui_page_builder.ui_page_builder_style.*:
       label: 'Global Selector'
     uuid:
       type: string
+
+ui_page_builder.base_styles:
+  type: config_object
+  label: 'UI Builder Base Styles'
+  mapping:
+    design_tokens:
+      type: sequence
+      label: 'Design Tokens'
+      sequence:
+        type: mapping
+        label: 'Token'
+        mapping:
+          key:
+            type: string
+            label: 'Key'
+          value:
+            type: string
+            label: 'Value'

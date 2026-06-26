@@ -289,6 +289,135 @@ class BaseStylesForm extends ConfigFormBase {
       '#limit_validation_errors' => [],
     ];
 
+    $form['design_tokens'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Design Tokens'),
+      '#group' => 'styles_tabs',
+      '#open' => FALSE,
+      '#tree' => TRUE,
+      '#description' => $this->t('Define custom CSS variables for colors. These will be prefixed with <code>--uib-color-</code> and injected into the :root scope. Example: entering <code>primary</code> outputs <code>--uib-color-primary</code>.'),
+    ];
+
+    $form['design_tokens']['tokens'] = [
+      '#type' => 'container',
+      '#attributes' => ['id' => 'design-tokens-wrapper'],
+    ];
+
+    $design_tokens = $config->get('design_tokens') ?: [];
+    
+    $num_tokens = $form_state->get('num_design_tokens');
+    if ($num_tokens === NULL) {
+      $num_tokens = count($design_tokens);
+      $form_state->set('num_design_tokens', $num_tokens);
+    }
+
+    $saved_tokens_count = count($design_tokens);
+
+    for ($i = 0; $i < $saved_tokens_count; $i++) {
+      $item = $design_tokens[$i];
+
+      $form['design_tokens']['tokens'][$i] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'style' => 'display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding: 15px; background: #fcfcfa; border: 1px solid #e6e6e6; border-radius: 4px; max-width: 600px;',
+        ],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['value'] = [
+        '#type' => 'color',
+        '#title' => $this->t('Color'),
+        '#title_display' => 'invisible',
+        '#default_value' => $item['value'],
+        '#wrapper_attributes' => ['style' => 'margin: 0;'],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['label'] = [
+        '#type' => 'markup',
+        '#markup' => '<strong style="font-size: 14px;">' . $item['key'] . '</strong>',
+      ];
+
+      $form['design_tokens']['tokens'][$i]['code'] = [
+        '#type' => 'markup',
+        '#markup' => '<code style="background: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-size: 13px; color: #333; margin-left: 10px;">var(--uib-color-' . $item['key'] . ')</code>',
+      ];
+
+      $form['design_tokens']['tokens'][$i]['key'] = [
+        '#type' => 'hidden',
+        '#value' => $item['key'],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['spacer'] = [
+        '#type' => 'markup',
+        '#markup' => '<div style="flex-grow: 1;"></div>',
+      ];
+
+      $form['design_tokens']['tokens'][$i]['delete'] = [
+        '#type' => 'submit',
+        '#value' => $this->t('Delete'),
+        '#name' => 'delete_token_' . $i,
+        '#submit' => ['::deleteTokenSubmit'],
+        '#ajax' => [
+          'callback' => '::addMoreTokenCallback',
+          'wrapper' => 'design-tokens-wrapper',
+        ],
+        '#limit_validation_errors' => [],
+        '#attributes' => ['style' => 'margin: 0; padding: 4px 12px; min-height: 0; line-height: 1.5;'],
+      ];
+    }
+
+    for ($i = $saved_tokens_count; $i < $num_tokens; $i++) {
+      $form['design_tokens']['tokens'][$i] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'style' => 'display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding: 15px; background: #f4f6f8; border: 1px dashed #ccc; border-radius: 4px; max-width: 600px;',
+        ],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['value'] = [
+        '#type' => 'color',
+        '#title' => $this->t('Color'),
+        '#title_display' => 'invisible',
+        '#default_value' => '#000000',
+        '#wrapper_attributes' => ['style' => 'margin: 0;'],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['key'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Variable Name'),
+        '#title_display' => 'invisible',
+        '#placeholder' => $this->t('Name (e.g., primary)'),
+        '#wrapper_attributes' => ['style' => 'margin: 0; width: 200px; display: inline-block;'],
+        '#attributes' => [
+          'oninput' => "
+            var val = this.value.replace(/[^a-zA-Z0-9\-]/g, '');
+            var code = document.getElementById('token-preview-$i');
+            if (val) {
+              code.innerText = 'var(--uib-color-' + val + ')';
+              code.style.display = 'inline-block';
+            } else {
+              code.style.display = 'none';
+            }
+          ",
+        ],
+      ];
+
+      $form['design_tokens']['tokens'][$i]['preview'] = [
+        '#type' => 'markup',
+        '#markup' => '<code id="token-preview-' . $i . '" style="background: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-size: 13px; color: #333; display: none; margin-left: 10px; align-self: center;"></code>',
+      ];
+    }
+
+    $form['design_tokens']['tokens']['add_more'] = [
+      '#type' => 'submit',
+      '#value' => $this->t('Add more'),
+      '#submit' => ['::addMoreTokenSubmit'],
+      '#ajax' => [
+        'callback' => '::addMoreTokenCallback',
+        'wrapper' => 'design-tokens-wrapper',
+      ],
+      '#limit_validation_errors' => [],
+    ];
+
     return parent::buildForm($form, $form_state);
   }
 
@@ -323,6 +452,20 @@ class BaseStylesForm extends ConfigFormBase {
       }
     }
     $config->set('custom_breakpoints', $custom_breakpoints);
+
+    $design_tokens_values = $values['design_tokens'] ?? [];
+    $design_tokens = [];
+    if (!empty($design_tokens_values['tokens'])) {
+      foreach ($design_tokens_values['tokens'] as $i => $item) {
+        if (is_numeric($i) && !empty($item['key']) && !empty($item['value'])) {
+          $design_tokens[] = [
+            'key' => $item['key'],
+            'value' => $item['value'],
+          ];
+        }
+      }
+    }
+    $config->set('design_tokens', $design_tokens);
     
     $config->save();
 
@@ -339,6 +482,19 @@ class BaseStylesForm extends ConfigFormBase {
     $config = $this->config('ui_page_builder.base_styles');
     $css = "/* UI Builder Project Overrides — Generated from Admin Form */\n";
     $css .= "/* These styles override the default ui-builder-base.css */\n\n";
+
+    $design_tokens = $config->get('design_tokens') ?: [];
+    if (!empty($design_tokens)) {
+      $css .= ":root {\n";
+      foreach ($design_tokens as $token) {
+        // Sanitize the key slightly (allow dashes and alphanumeric)
+        $clean_key = preg_replace('/[^a-zA-Z0-9\-]/', '', $token['key']);
+        if (!empty($clean_key)) {
+          $css .= "  --uib-color-" . $clean_key . ": " . $token['value'] . ";\n";
+        }
+      }
+      $css .= "}\n\n";
+    }
 
     $mapping = [
       'container' => '.uib-container',
@@ -436,6 +592,37 @@ class BaseStylesForm extends ConfigFormBase {
       $config->save();
       
       $form_state->set('num_custom_breakpoints', count($custom_breakpoints));
+      $this->generateCssFile();
+    }
+    
+    $form_state->setRebuild();
+  }
+
+  public function addMoreTokenSubmit(array &$form, FormStateInterface $form_state) {
+    $num_items = $form_state->get('num_design_tokens');
+    $form_state->set('num_design_tokens', $num_items + 1);
+    $form_state->setRebuild();
+  }
+
+  public function addMoreTokenCallback(array &$form, FormStateInterface $form_state) {
+    return $form['design_tokens']['tokens'];
+  }
+
+  public function deleteTokenSubmit(array &$form, FormStateInterface $form_state) {
+    $trigger = $form_state->getTriggeringElement();
+    $name = $trigger['#name'];
+    $index = str_replace('delete_token_', '', $name);
+    
+    $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
+    $design_tokens = $config->get('design_tokens') ?: [];
+    
+    if (isset($design_tokens[$index])) {
+      unset($design_tokens[$index]);
+      $design_tokens = array_values($design_tokens);
+      $config->set('design_tokens', $design_tokens);
+      $config->save();
+      
+      $form_state->set('num_design_tokens', count($design_tokens));
       $this->generateCssFile();
     }
     

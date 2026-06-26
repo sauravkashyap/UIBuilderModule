@@ -41,3 +41,11 @@ export const mergeClasses = (customClasses, tag, label) => {
   const combined = Array.from(new Set([...defaultArr, ...customArr]));
   return combined.join(' ');
 };
+/**
+ * Wraps CSS variables starting with -- in var() if they aren't already.
+ */
+export const wrapCssVariables = (value) => {
+  if (typeof value !== 'string') return value;
+  // Regex for: match --word not preceded by var(
+  return value.replace(/(?<!var\()(--[a-zA-Z0-9\-]+)/g, 'var($1)');
+};

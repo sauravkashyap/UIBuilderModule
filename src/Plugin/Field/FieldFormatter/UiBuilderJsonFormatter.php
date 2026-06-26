@@ -99,20 +99,28 @@ class UiBuilderJsonFormatter extends FormatterBase {
 
   /**
    * Recursively upgrades legacy 'uib-container' to 'swiper-content' inside 'swiper-slide'.
+   * Only targets the direct 'Slide Content' child wrapper to avoid breaking user-added containers.
    */
-  private function upgradeSwiperSlideContent(array $components, $is_inside_slide = FALSE) {
+  private function upgradeSwiperSlideContent(array $components) {
     foreach ($components as &$component) {
       if (is_array($component)) {
-        // Check if this component is a swiper-slide
-        $is_slide = $is_inside_slide || (isset($component['props']['class']) && strpos($component['props']['class'], 'swiper-slide') !== FALSE);
-        
-        // If we are inside a slide and this component has uib-container, replace it
-        if ($is_slide && isset($component['props']['class']) && strpos($component['props']['class'], 'uib-container') !== FALSE) {
-          $component['props']['class'] = str_replace('uib-container', 'swiper-content', $component['props']['class']);
-        }
-        
+        // Recurse into children first
         if (isset($component['children']) && is_array($component['children'])) {
-          $component['children'] = $this->upgradeSwiperSlideContent($component['children'], $is_slide);
+          $component['children'] = $this->upgradeSwiperSlideContent($component['children']);
+        }
+
+        // Check if THIS component is a swiper-slide
+        if (isset($component['props']['class']) && strpos($component['props']['class'], 'swiper-slide') !== FALSE) {
+          // If so, examine its direct children
+          if (isset($component['children']) && is_array($component['children'])) {
+            foreach ($component['children'] as &$child) {
+              if (is_array($child) && isset($child['label']) && $child['label'] === 'Slide Content') {
+                if (isset($child['props']['class']) && strpos($child['props']['class'], 'uib-container') !== FALSE) {
+                  $child['props']['class'] = str_replace('uib-container', 'swiper-content', $child['props']['class']);
+                }
+              }
+            }
+          }
         }
       }
     }

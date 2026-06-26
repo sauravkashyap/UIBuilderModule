@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, ChevronRight, Monitor, Tablet, Smartphone, X, Plus, Minus, GripVertical, PlusCircle } from 'lucide-react';
+import { wrapCssVariables } from '../utils/styleUtils';
 
 export const STANDARD_PROPS = [
   'font-size', 'font-weight', 'color', 'line-height', 'letter-spacing', 'text-align', 'text-transform', 'font-family',
@@ -159,7 +160,8 @@ export function CustomCssEditor({ customProperties, onChange, newProp, setNewPro
       if (activeDevice !== 'desktop') {
         finalProp = `${activeDevice}:${finalProp}`;
       }
-      onChange(finalProp, newValue.trim());
+      const finalVal = wrapCssVariables(newValue.trim());
+      onChange(finalProp, finalVal);
       setNewProp('');
       setNewValue('');
     }
@@ -229,7 +231,7 @@ export function CustomCssEditor({ customProperties, onChange, newProp, setNewPro
                   defaultValue={customProperties[prop]} 
                   key={prop + '-' + customProperties[prop]}
                   onBlur={(e) => {
-                    const newVal = e.target.value.trim();
+                    const newVal = wrapCssVariables(e.target.value.trim());
                     onChange(prop, newVal, null);
                   }}
                   style={{ flex: 2, padding: '6px 8px', border: '1px solid var(--sb-border)', borderRadius: '4px', fontSize: '12px' }}
