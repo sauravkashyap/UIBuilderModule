@@ -32,6 +32,9 @@ class UiBuilderJsonFormatter extends FormatterBase {
       if (!empty($item->value)) {
         $json_data = json_decode($item->value, TRUE);
         if (json_last_error() === JSON_ERROR_NONE && is_array($json_data)) {
+          // Automatically upgrade legacy uib-container classes inside swiper-slides to swiper-content
+          $json_data = $this->upgradeSwiperSlideContent($json_data);
+
           $render_array = $renderer->buildRenderArray($json_data, $item->getEntity());
 
           $node = $item->getEntity();
@@ -92,6 +95,28 @@ class UiBuilderJsonFormatter extends FormatterBase {
     }
 
     return $elements;
+  }
+
+  /**
+   * Recursively upgrades legacy 'uib-container' to 'swiper-content' inside 'swiper-slide'.
+   */
+  private function upgradeSwiperSlideContent(array $components, $is_inside_slide = FALSE) {
+    foreach ($components as &$component) {
+      if (is_array($component)) {
+        // Check if this component is a swiper-slide
+        $is_slide = $is_inside_slide || (isset($component['props']['class']) && strpos($component['props']['class'], 'swiper-slide') !== FALSE);
+        
+        // If we are inside a slide and this component has uib-container, replace it
+        if ($is_slide && isset($component['props']['class']) && strpos($component['props']['class'], 'uib-container') !== FALSE) {
+          $component['props']['class'] = str_replace('uib-container', 'swiper-content', $component['props']['class']);
+        }
+        
+        if (isset($component['children']) && is_array($component['children'])) {
+          $component['children'] = $this->upgradeSwiperSlideContent($component['children'], $is_slide);
+        }
+      }
+    }
+    return $components;
   }
 
 }

@@ -185,9 +185,9 @@ export const ELEMENT_CATEGORIES = [
             label: 'Slider Track',
             props: { class: 'swiper-wrapper' },
             children: [
-              { type: 'div', label: 'Slide 1', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'uib-container' }, content: 'Slide 1', isField: true }] },
-              { type: 'div', label: 'Slide 2', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'uib-container' }, content: 'Slide 2', isField: true }] },
-              { type: 'div', label: 'Slide 3', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'uib-container' }, content: 'Slide 3', isField: true }] }
+              { type: 'div', label: 'Slide 1', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'swiper-content' }, content: 'Slide 1', isField: true }] },
+              { type: 'div', label: 'Slide 2', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'swiper-content' }, content: 'Slide 2', isField: true }] },
+              { type: 'div', label: 'Slide 3', props: { class: 'swiper-slide uib-slide' }, children: [{ type: 'div', label: 'Slide Content', props: { class: 'swiper-content' }, content: 'Slide 3', isField: true }] }
             ]
           },
           { type: 'div', label: 'Next Arrow', props: { class: 'swiper-button-next' } },

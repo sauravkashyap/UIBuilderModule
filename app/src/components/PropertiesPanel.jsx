@@ -1026,7 +1026,7 @@ export function PropertiesPanel({
                             tag: 'div',
                             label: 'Slide Content',
                             id: Math.random().toString(36).substr(2, 9),
-                            props: { class: 'uib-container' },
+                            props: { class: 'swiper-content' },
                             content: `Slide ${newSlideIndex}`,
                             isField: true
                           }]
