@@ -209,7 +209,7 @@ export function CustomCssEditor({ customProperties, onChange, newProp, setNewPro
       </div>
 
       {filteredProps.length > 0 && (
-        <div className="custom-css-list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px', maxHeight: '400px', overflowY: 'auto', paddingRight: '4px' }}>
+        <div className="custom-css-list" style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
           {filteredProps.map(prop => {
             const displayProp = prop.includes(':') ? prop.split(':').pop() : prop;
 
