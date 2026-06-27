@@ -176,6 +176,98 @@ class BaseStylesForm extends ConfigFormBase {
           ];
         }
       }
+
+      if ($cat_id === 'typography') {
+        $form['typography']['font_management'] = [
+          '#type' => 'fieldset',
+          '#title' => $this->t('Font Management'),
+          '#attributes' => ['id' => 'font-management-wrapper'],
+        ];
+        
+        $form['typography']['font_management']['google_font_snippet'] = [
+          '#type' => 'textarea',
+          '#title' => $this->t('Google Font Snippet'),
+          '#description' => $this->t('Paste the &lt;style&gt;@import...&lt;/style&gt; or &lt;link href="..."&gt; snippet from Google Fonts.'),
+          '#rows' => 3,
+        ];
+        $form['typography']['font_management']['add_google_font'] = [
+          '#type' => 'submit',
+          '#value' => $this->t('Add Google Font'),
+          '#submit' => ['::addGoogleFontSubmit'],
+          '#ajax' => [
+            'callback' => '::fontManagementCallback',
+            'wrapper' => 'font-management-wrapper',
+          ],
+          '#limit_validation_errors' => [['google_font_snippet']],
+        ];
+        
+        $form['typography']['font_management']['manual_upload'] = [
+          '#type' => 'managed_file',
+          '#title' => $this->t('Upload Font File'),
+          '#description' => $this->t('Allowed extensions: woff woff2 ttf'),
+          '#upload_validators' => [
+            'file_validate_extensions' => ['woff woff2 ttf'],
+          ],
+          '#upload_location' => 'public://ui_page_builder/fonts/',
+        ];
+        
+        $form['typography']['font_management']['add_manual_font'] = [
+          '#type' => 'submit',
+          '#value' => $this->t('Add Uploaded Font'),
+          '#submit' => ['::addManualFontSubmit'],
+          '#ajax' => [
+            'callback' => '::fontManagementCallback',
+            'wrapper' => 'font-management-wrapper',
+          ],
+          '#limit_validation_errors' => [['manual_upload']],
+        ];
+
+        $form['typography']['font_management']['uploaded_fonts_list'] = [
+          '#type' => 'table',
+          '#header' => [$this->t('Font Name'), $this->t('Type'), $this->t('Action')],
+          '#empty' => $this->t('No fonts uploaded yet.'),
+        ];
+
+        $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+        $default_font = $config->get('default_font') ?: '';
+
+        foreach ($uploaded_fonts as $index => $font) {
+          $is_default = ($font['family'] === $default_font);
+          
+          $form['typography']['font_management']['uploaded_fonts_list'][$index]['name'] = [
+            '#markup' => $font['family'],
+          ];
+          $form['typography']['font_management']['uploaded_fonts_list'][$index]['type'] = [
+            '#markup' => $font['type'],
+          ];
+          $form['typography']['font_management']['uploaded_fonts_list'][$index]['actions'] = [
+            '#type' => 'container',
+            'use' => [
+              '#type' => 'submit',
+              '#value' => $is_default ? $this->t('Current Default') : $this->t('Use Font'),
+              '#name' => 'use_font_' . $index,
+              '#submit' => ['::useFontSubmit'],
+              '#ajax' => [
+                'callback' => '::fontManagementCallback',
+                'wrapper' => 'font-management-wrapper',
+              ],
+              '#limit_validation_errors' => [],
+              '#disabled' => $is_default,
+            ],
+            'delete' => [
+              '#type' => 'submit',
+              '#value' => $this->t('Delete'),
+              '#name' => 'delete_font_' . $index,
+              '#submit' => ['::deleteFontSubmit'],
+              '#ajax' => [
+                'callback' => '::fontManagementCallback',
+                'wrapper' => 'font-management-wrapper',
+              ],
+              '#limit_validation_errors' => [],
+            ],
+          ];
+        }
+      }
     }
 
     $form['responsive_breakpoints'] = [
@@ -483,6 +575,23 @@ class BaseStylesForm extends ConfigFormBase {
     $css = "/* UI Builder Project Overrides — Generated from Admin Form */\n";
     $css .= "/* These styles override the default ui-builder-base.css */\n\n";
 
+    // Inject @font-face rules
+    $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+    foreach ($uploaded_fonts as $font) {
+      if (!empty($font['css'])) {
+        $css .= $font['css'] . "\n\n";
+      }
+    }
+
+    // Inject default font-family rule
+    $default_font = $config->get('default_font');
+    if (!empty($default_font)) {
+      $family_string = str_contains($default_font, ' ') ? "'$default_font'" : $default_font;
+      $prefix = ':not(#_x_):not(#_y_):not(#_z_)';
+      $wrapper = "$prefix .dialog-off-canvas-main-canvas";
+      $css .= "$wrapper, $wrapper .uib-p, $wrapper .uib-h1, $wrapper .uib-h2, $wrapper .uib-h3, $wrapper .uib-h4, $wrapper .uib-h5, $wrapper .uib-h6, $wrapper .uib-blockquote, $wrapper .uib-link, $wrapper .uib-button, $wrapper .uib-span, $wrapper .uib-li, $wrapper .uib-label, $wrapper .uib-input, $wrapper .uib-textarea { font-family: $family_string, sans-serif; }\n\n";
+    }
+
     $design_tokens = $config->get('design_tokens') ?: [];
     if (!empty($design_tokens)) {
       $css .= ":root {\n";
@@ -624,6 +733,180 @@ class BaseStylesForm extends ConfigFormBase {
       
       $form_state->set('num_design_tokens', count($design_tokens));
       $this->generateCssFile();
+    }
+    
+    $form_state->setRebuild();
+  }
+
+  public function fontManagementCallback(array &$form, FormStateInterface $form_state) {
+    return $form['typography']['font_management'];
+  }
+
+  public function addGoogleFontSubmit(array &$form, FormStateInterface $form_state) {
+    $snippet = $form_state->getValue('google_font_snippet');
+    if (empty($snippet)) {
+      return;
+    }
+
+    preg_match('/https:\/\/fonts\.googleapis\.com\/css2?[^"\'>\s]+/', $snippet, $matches);
+    if (empty($matches)) {
+      \Drupal::messenger()->addError($this->t('Could not find a valid Google Fonts URL in the snippet.'));
+      return;
+    }
+    $url = html_entity_decode($matches[0]);
+
+    try {
+      $client = \Drupal::httpClient();
+      $response = $client->request('GET', $url, [
+        'headers' => [
+          'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36',
+        ],
+      ]);
+      $css = (string) $response->getBody();
+
+      $family = 'Google Font';
+      if (preg_match('/font-family:\s*\'([^\']+)\'/', $css, $family_matches)) {
+        $family = $family_matches[1];
+      }
+
+      $directory = 'public://ui_page_builder/fonts';
+      \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
+
+      preg_match_all('/url\((https:\/\/[^\)]+\.woff2)\)/', $css, $url_matches);
+      
+      $file_ids = [];
+      if (!empty($url_matches[1])) {
+        foreach (array_unique($url_matches[1]) as $font_url) {
+          $font_response = $client->request('GET', $font_url);
+          $font_data = (string) $font_response->getBody();
+          $filename = basename(parse_url($font_url, PHP_URL_PATH));
+          
+          $destination = $directory . '/' . $filename;
+          $file_uri = \Drupal::service('file_system')->saveData($font_data, $destination, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
+          
+          if ($file_uri) {
+            $file = \Drupal\file\Entity\File::create([
+              'uri' => $file_uri,
+              'status' => 1,
+            ]);
+            $file->save();
+            $file_ids[] = $file->id();
+            
+            $file_url = \Drupal::service('file_url_generator')->generateString($file_uri);
+            $css = str_replace($font_url, $file_url, $css);
+          }
+        }
+      }
+
+      $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
+      $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+      $uploaded_fonts[] = [
+        'family' => $family,
+        'type' => 'Google Font',
+        'css' => $css,
+        'file_ids' => $file_ids,
+      ];
+      $config->set('uploaded_fonts', $uploaded_fonts);
+      $config->save();
+      
+      $this->generateCssFile();
+      \Drupal::messenger()->addMessage($this->t('Google Font @family added successfully.', ['@family' => $family]));
+      
+      $user_input = $form_state->getUserInput();
+      $user_input['google_font_snippet'] = '';
+      $form_state->setUserInput($user_input);
+
+    } catch (\Exception $e) {
+      \Drupal::messenger()->addError($this->t('Error downloading Google Font: @error', ['@error' => $e->getMessage()]));
+    }
+    
+    $form_state->setRebuild();
+  }
+
+  public function addManualFontSubmit(array &$form, FormStateInterface $form_state) {
+    $fids = $form_state->getValue('manual_upload');
+    if (!empty($fids) && isset($fids[0])) {
+      $file = \Drupal\file\Entity\File::load($fids[0]);
+      if ($file) {
+        $file->setPermanent();
+        $file->save();
+        
+        $family = pathinfo($file->getFilename(), PATHINFO_FILENAME);
+        $file_url = \Drupal::service('file_url_generator')->generateString($file->getFileUri());
+        
+        $css = "@font-face {\n  font-family: '$family';\n  src: url('$file_url');\n  font-display: swap;\n}\n";
+        
+        $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
+        $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+        $uploaded_fonts[] = [
+          'family' => $family,
+          'type' => 'Manual Upload',
+          'css' => $css,
+          'file_ids' => [$file->id()],
+        ];
+        $config->set('uploaded_fonts', $uploaded_fonts);
+        $config->save();
+        
+        $this->generateCssFile();
+        \Drupal::messenger()->addMessage($this->t('Font @family uploaded successfully.', ['@family' => $family]));
+        
+        $user_input = $form_state->getUserInput();
+        $user_input['manual_upload'] = ['fids' => ''];
+        $form_state->setUserInput($user_input);
+      }
+    }
+    $form_state->setRebuild();
+  }
+
+  public function useFontSubmit(array &$form, FormStateInterface $form_state) {
+    $trigger = $form_state->getTriggeringElement();
+    $name = $trigger['#name'];
+    $index = str_replace('use_font_', '', $name);
+    
+    $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
+    $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+    
+    if (isset($uploaded_fonts[$index])) {
+      $config->set('default_font', $uploaded_fonts[$index]['family']);
+      $config->save();
+      $this->generateCssFile();
+      \Drupal::messenger()->addMessage($this->t('Default font updated to @family.', ['@family' => $uploaded_fonts[$index]['family']]));
+    }
+    
+    $form_state->setRebuild();
+  }
+
+  public function deleteFontSubmit(array &$form, FormStateInterface $form_state) {
+    $trigger = $form_state->getTriggeringElement();
+    $name = $trigger['#name'];
+    $index = str_replace('delete_font_', '', $name);
+    
+    $config = $this->configFactory()->getEditable('ui_page_builder.base_styles');
+    $uploaded_fonts = $config->get('uploaded_fonts') ?: [];
+    
+    if (isset($uploaded_fonts[$index])) {
+      $font = $uploaded_fonts[$index];
+      
+      if (!empty($font['file_ids'])) {
+        foreach ($font['file_ids'] as $fid) {
+          $file = \Drupal\file\Entity\File::load($fid);
+          if ($file) {
+            $file->delete();
+          }
+        }
+      }
+      
+      if ($config->get('default_font') === $font['family']) {
+        $config->set('default_font', '');
+      }
+      
+      unset($uploaded_fonts[$index]);
+      $uploaded_fonts = array_values($uploaded_fonts);
+      $config->set('uploaded_fonts', $uploaded_fonts);
+      $config->save();
+      
+      $this->generateCssFile();
+      \Drupal::messenger()->addMessage($this->t('Font deleted.'));
     }
     
     $form_state->setRebuild();
