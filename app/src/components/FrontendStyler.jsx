@@ -34,7 +34,7 @@ function PopupWindow({ externalWindow, onClose, children }) {
       newContainer.style.flex = '1';
       newContainer.style.display = 'flex';
       newContainer.style.flexDirection = 'column';
-      newContainer.style.overflow = 'hidden';
+      newContainer.style.overflow = 'scroll';
       doc.body.appendChild(newContainer);
       
       setContainer(newContainer);
