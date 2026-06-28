@@ -152,7 +152,7 @@
 
 .tree-content {
   flex: 1;
-  overflow-y: auto;
+  overflow: auto;
   padding: 16px;
 }
 
@@ -164,9 +164,7 @@
   position: relative;
 }
 
-.tree-content > .ss-sel-wrapper.ss-sel-root > .ss-sel-children > .ss-sel-child-item.ss-sel-child-last > .ss-sel-wrapper {
-  overflow-x: auto;
-}
+/* Removed incorrect overflow rule */
 
 /* ── Row container (holds toggle + card) ── */
 .ss-sel-row {
@@ -191,7 +189,7 @@
   font-size: 13px;
   color: #1e293b;
   flex: 1;
-  min-width: 0;
+  min-width: max-content;
 }
 
 .ss-sel-card:hover {
@@ -244,16 +242,9 @@
 /* ── Selector name ── */
 .ss-sel-name {
   flex: 1;
-  min-width: 0;
   white-space: nowrap;
-  overflow-x: auto;
   font-weight: 500;
   cursor: pointer;
-  scrollbar-width: none;
-}
-
-.ss-sel-name::-webkit-scrollbar {
-  display: none;
 }
 
 .ss-sel-annotation {
