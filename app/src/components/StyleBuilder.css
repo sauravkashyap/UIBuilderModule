@@ -153,7 +153,7 @@
 .tree-content {
   flex: 1;
   overflow: auto;
-  padding: 16px;
+  padding: 16px 0 16px 16px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -164,7 +164,11 @@
   position: relative;
 }
 
-/* Removed incorrect overflow rule */
+.ss-sel-wrapper.ss-sel-root {
+  min-width: 100%;
+  width: max-content;
+  padding-right: 16px;
+}
 
 /* ── Row container (holds toggle + card) ── */
 .ss-sel-row {
@@ -188,8 +192,7 @@
   min-height: 42px;
   font-size: 13px;
   color: #1e293b;
-  flex: 1;
-  min-width: max-content;
+  flex: none;
 }
 
 .ss-sel-card:hover {
@@ -336,17 +339,18 @@
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
-  margin-right: 6px;
-  z-index: 2;
-  position: relative;
+  z-index: 5;
+  position: absolute;
+  left: -31px;
+  top: 50%;
+  transform: translateY(-50%);
   transition: all 0.15s ease;
+  padding: 0;
+  margin: 0;
 }
 
 .ss-sel-collapse-spacer {
-  width: 18px;
-  height: 18px;
-  margin-right: 6px;
-  flex-shrink: 0;
+  display: none;
 }
 
 .ss-sel-collapse-toggle:hover {
@@ -420,10 +424,7 @@
   background: #cbd5e1;
 }
 
-/* For leaf nodes, extend the horizontal line to reach the card (since there is no toggle button) */
-.ss-sel-child-item.ss-sel-child-leaf::after {
-  width: 48px;          /* 60px (card start) - 14px (line start) + 2px overlap = 48px */
-}
+
 
 /* Last child: vertical line stops at the horizontal connector (L-shape) */
 .ss-sel-child-item.ss-sel-child-last::before {
