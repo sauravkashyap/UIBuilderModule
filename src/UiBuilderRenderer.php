@@ -46,6 +46,12 @@ class UiBuilderRenderer {
               if (isset($component['props']['isBgImage'])) {
                 $layout_tree[0]['props']['isBgImage'] = $component['props']['isBgImage'];
               }
+              foreach ($component['props'] as $pk => $pv) {
+                if (str_starts_with($pk, 'data-')) {
+                  $layout_tree[0]['props'][$pk] = $pv;
+                }
+              }
+
               if (!empty($component['id'])) {
                  $layout_tree[0]['props']['class'] = trim(($layout_tree[0]['props']['class'] ?? '') . ' uib-' . $component['id']);
               }
@@ -56,6 +62,10 @@ class UiBuilderRenderer {
             
             $rendered_component = $this->buildRenderArray($mapped_tree, $entity);
             
+            
+            // Attach cache tags of the component to ensure the page cache invalidates when component updates.
+            $rendered_component['#cache']['tags'] = DrupalCoreCacheCache::mergeTags($rendered_component['#cache']['tags'] ?? [], $config_entity->getCacheTags());
+
             if ($config_entity->getCss()) {
               $rendered_component['#attached']['html_head'][] = [
                 [

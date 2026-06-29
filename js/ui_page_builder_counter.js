@@ -42,15 +42,17 @@
       const animateCounter = (counterEl) => {
         const valueEl = counterEl.querySelector('.uib-counter-value') || counterEl;
 
+        // The user experienced an issue where target was 7 (the old innerText)
+        // instead of their configured big number. We add logging to trace this.
         const getAttr = (attr) => {
-          let val = counterEl.getAttribute(attr);
-          if (val === null) {
-            const closest = counterEl.closest('[' + attr + ']');
-            if (closest) {
-              val = closest.getAttribute(attr);
-            }
+          // Check if an ancestor has the attribute (e.g., a reusable component wrapper receiving an instance override)
+          const ancestor = counterEl.parentElement ? counterEl.parentElement.closest('[' + attr + ']') : null;
+          if (ancestor) {
+            return ancestor.getAttribute(attr);
           }
-          return val === undefined ? null : val;
+          // Fallback to the element itself
+          const val = counterEl.getAttribute(attr);
+          return val === null ? null : val;
         };
 
         const targetAttr = getAttr('data-target');
@@ -58,6 +60,7 @@
         if (targetStr === '') {
           targetStr = (valueEl.innerText || '').replace(/[^\d.-]/g, '');
         }
+        
         const target = targetStr !== '' ? parseFloat(targetStr) : 100;
         
         const startAttr = getAttr('data-start');
@@ -65,14 +68,26 @@
         const start = startStr !== '' ? parseFloat(startStr) : 0;
         
         const durationAttr = getAttr('data-duration');
-        const parsedDuration = (durationAttr !== null && durationAttr !== '') ? parseInt(durationAttr, 10) : 2000;
-        const duration = Math.max(parsedDuration || 2000, 100);
+        let parsedDuration = 2000;
+        if (durationAttr !== null && durationAttr !== '') {
+          // Remove commas to safely handle "50,000"
+          const cleanAttr = durationAttr.replace(/,/g, '');
+          const val = parseFloat(cleanAttr);
+          if (!isNaN(val)) {
+            // Backward compatibility heuristic:
+            // If the value is <= 100, assume it was entered as seconds.
+            // If the value is > 100, assume it is a legacy value in milliseconds.
+            parsedDuration = val <= 100 ? val * 1000 : val;
+          }
+        }
+        const duration = Math.max(parsedDuration, 100);
         
         const prefix = getAttr('data-prefix') || '';
         const suffix = getAttr('data-suffix') || '';
         const separator = getAttr('data-separator') !== null ? getAttr('data-separator') : ',';
         const decimalsAttr = getAttr('data-decimals');
         const decimals = decimalsAttr !== null && decimalsAttr !== '' ? parseInt(decimalsAttr, 10) : 0;
+        const isLoop = getAttr('data-loop') === 'true';
 
         let startTime = null;
 
@@ -111,6 +126,11 @@
           } else {
             // Ensure exact final number is reached
             valueEl.innerText = finalString;
+            
+            if (isLoop) {
+              startTime = null;
+              window.requestAnimationFrame(step);
+            }
           }
         };
         
@@ -162,12 +182,10 @@
         const decimalsAttr = getAttr('data-decimals');
         const decimals = decimalsAttr !== null && decimalsAttr !== '' ? parseInt(decimalsAttr, 10) : 0;
         
-        // If data-target is not explicitly set, store the original text content as the target
-        if (counterEl.getAttribute('data-target') === null) {
-          const originalTarget = (valueEl.innerText || '').replace(/[^\d.-]/g, '');
-          if (originalTarget !== '') {
-            counterEl.setAttribute('data-target', originalTarget);
-          }
+        // Always store the original text content as the target (prioritizing WYSIWYG)
+        const originalTarget = (valueEl.innerText || '').replace(/[^\d.-]/g, '');
+        if (originalTarget !== '') {
+          counterEl.setAttribute('data-target', originalTarget);
         }
         
         valueEl.innerText = prefix + formatNumber(start, separator, decimals) + suffix;

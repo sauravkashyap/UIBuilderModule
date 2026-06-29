@@ -1,5 +1,5 @@
 builder_app:
-  version: 1.0.6
+  version: 1.0.7
   js:
     js/dist/builder.js: { minified: true, attributes: { type: module, crossorigin: true } }
   css:
@@ -83,7 +83,7 @@ admin_styles:
       css/ui-builder-admin.css: {}
 
 ui_page_builder_counter:
-  version: 1.0.1
+  version: 1.0.13
   js:
     js/ui_page_builder_counter.js: {}
   dependencies:

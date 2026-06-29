@@ -76,7 +76,11 @@ export function PreviewRenderer({ nodes }) {
     if (node.content && (!node.children || node.children.length === 0)) {
       // For number counters, dynamically display the final target in the builder
       if (props.className && typeof props.className === 'string' && props.className.includes('uib-counter')) {
-        const target = parseFloat(props['data-target']) || 0;
+        let targetStr = props['data-target'] !== undefined ? String(props['data-target']) : '';
+        if (!targetStr && typeof node.content === 'string') {
+          targetStr = node.content.replace(/[^\d.-]/g, '');
+        }
+        const target = parseFloat(targetStr) || 0;
         const decimals = parseInt(props['data-decimals'], 10) || 0;
         const prefix = props['data-prefix'] || '';
         const suffix = props['data-suffix'] || '';

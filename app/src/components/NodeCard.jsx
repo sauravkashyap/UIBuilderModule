@@ -191,9 +191,10 @@ export function NodeCard({
   const effectivelyUnselectable = node.isUnselectable || isAccordionInnerIcon;
   
   const isAccordionIconWrapper = node.props?.class?.includes('uib-accordion-icon');
+  const isCounter = typeof node.props?.class === 'string' && node.props.class.includes('uib-counter');
   
   // Make the container body a droppable zone for "drop inside as last child"
-  const isContainer = (CONTAINER_TAGS.includes(node.tag) || (node.children && node.children.length > 0)) && !isAccordionIconWrapper;
+  const isContainer = (CONTAINER_TAGS.includes(node.tag) || (node.children && node.children.length > 0)) && !isAccordionIconWrapper && !isCounter;
   const { setNodeRef: setDropInsideRef, isOver: isOverInside } = useDroppable({ 
     id: `inside::${node.id}`,
     disabled: !isContainer || isDragging || isInherited || isInstance || effectivelyUnselectable,
@@ -429,8 +430,9 @@ export function NodeCard({
       {(() => {
         const isAutoAssignedField = (str) => typeof str === 'string' && /^\{\{\s*field_/i.test(str.trim());
         const displayContent = isAutoAssignedField(node.content) ? '' : node.content;
+        const isCounter = typeof node.props?.class === 'string' && node.props.class.includes('uib-counter');
 
-        return !isCollapsed && !isContainer && displayContent && (
+        return !isCollapsed && !isContainer && (displayContent || isCounter) && (
           <div className="ss-box-text-content">
             {node.tag === 'img' ? (
               <div className="ss-box-image-preview">
@@ -465,6 +467,22 @@ export function NodeCard({
                     style={{ maxWidth: '100%', maxHeight: '150px', display: 'block', margin: '0 auto' }} 
                   />
                 )}
+              </div>
+            ) : isCounter ? (
+              <div style={{ marginTop: '4px' }}>
+                <input 
+                  type="text"
+                  className="sb-input"
+                  style={{ width: '100%', fontSize: '12px', padding: '6px 8px', borderRadius: '4px', border: '1px solid #475569', background: '#1e293b', color: '#f8fafc' }}
+                  placeholder="Enter target number (e.g. 1000)"
+                  value={node.content || ''}
+                  onChange={e => {
+                    window.dispatchEvent(new CustomEvent('ss-update-node-field', {
+                      detail: { id: node.id, updates: { content: e.target.value } }
+                    }));
+                  }}
+                  onClick={e => e.stopPropagation()}
+                />
               </div>
             ) : (
               displayContent

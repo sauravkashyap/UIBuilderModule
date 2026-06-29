@@ -1403,18 +1403,7 @@ export function PropertiesPanel({
             {/* Counter Settings */}
             {classesArray.includes('uib-counter') && (
               <AccordionSection title="Counter Settings" defaultOpen={true}>
-                <div className="form-group" style={{ marginTop: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Target Number</label>
-                  <input 
-                    type="text"
-                    className="sb-input"
-                    value={selectedNode.props?.['data-target'] ?? ''}
-                    placeholder="100"
-                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-target', e.target.value)}
-                    style={{ width: '100%' }}
-                  />
-                </div>
-                
+
                 <div className="form-group" style={{ marginTop: '12px' }}>
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Start Number</label>
                   <input 
@@ -1428,12 +1417,12 @@ export function PropertiesPanel({
                 </div>
 
                 <div className="form-group" style={{ marginTop: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Animation Duration (ms)</label>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Animation Duration (s)</label>
                   <input 
                     type="text"
                     className="sb-input"
                     value={selectedNode.props?.['data-duration'] ?? ''}
-                    placeholder="2000"
+                    placeholder="2"
                     onChange={(e) => updateNodeProperty(selectedNode.id, 'data-duration', e.target.value)}
                     style={{ width: '100%' }}
                   />
@@ -1502,6 +1491,19 @@ export function PropertiesPanel({
                   />
                   <label htmlFor="counter-trigger-once" style={{ marginBottom: 0, cursor: 'pointer', fontSize: '13px' }}>
                     Animate only once (on scroll)
+                  </label>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '12px', display: 'flex', alignItems: 'center' }}>
+                  <input 
+                    type="checkbox" 
+                    id="counter-loop"
+                    checked={selectedNode.props?.['data-loop'] === 'true'}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-loop', e.target.checked ? 'true' : 'false')}
+                    style={{ marginRight: '8px', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="counter-loop" style={{ marginBottom: 0, cursor: 'pointer', fontSize: '13px' }}>
+                    Loop animation
                   </label>
                 </div>
                 
