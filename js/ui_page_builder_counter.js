@@ -162,6 +162,14 @@
         const decimalsAttr = getAttr('data-decimals');
         const decimals = decimalsAttr !== null && decimalsAttr !== '' ? parseInt(decimalsAttr, 10) : 0;
         
+        // If data-target is not explicitly set, store the original text content as the target
+        if (counterEl.getAttribute('data-target') === null) {
+          const originalTarget = (valueEl.innerText || '').replace(/[^\d.-]/g, '');
+          if (originalTarget !== '') {
+            counterEl.setAttribute('data-target', originalTarget);
+          }
+        }
+        
         valueEl.innerText = prefix + formatNumber(start, separator, decimals) + suffix;
 
         observer.observe(counterEl);
