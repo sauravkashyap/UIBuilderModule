@@ -1407,11 +1407,10 @@ export function PropertiesPanel({
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Target Number</label>
                   <input 
                     type="text"
-                    inputMode="numeric"
                     className="sb-input"
                     value={selectedNode.props?.['data-target'] ?? ''}
                     placeholder="100"
-                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-target', e.target.value.replace(/[^\d.-]/g, ''))}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-target', e.target.value)}
                     style={{ width: '100%' }}
                   />
                 </div>
@@ -1420,11 +1419,10 @@ export function PropertiesPanel({
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Start Number</label>
                   <input 
                     type="text"
-                    inputMode="numeric"
                     className="sb-input"
                     value={selectedNode.props?.['data-start'] ?? ''}
                     placeholder="0"
-                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-start', e.target.value.replace(/[^\d.-]/g, ''))}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-start', e.target.value)}
                     style={{ width: '100%' }}
                   />
                 </div>
@@ -1433,11 +1431,10 @@ export function PropertiesPanel({
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Animation Duration (ms)</label>
                   <input 
                     type="text"
-                    inputMode="numeric"
                     className="sb-input"
                     value={selectedNode.props?.['data-duration'] ?? ''}
                     placeholder="2000"
-                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-duration', e.target.value.replace(/[^\d.-]/g, ''))}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-duration', e.target.value)}
                     style={{ width: '100%' }}
                   />
                 </div>

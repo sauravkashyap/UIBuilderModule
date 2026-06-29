@@ -40,14 +40,24 @@
       };
 
       const animateCounter = (counterEl) => {
-        const valueEl = counterEl;
+        const valueEl = counterEl.querySelector('.uib-counter-value') || counterEl;
 
         const getAttr = (attr) => {
-          return counterEl.getAttribute(attr) || (counterEl.closest('[' + attr + ']')?.getAttribute(attr));
+          let val = counterEl.getAttribute(attr);
+          if (val === null) {
+            const closest = counterEl.closest('[' + attr + ']');
+            if (closest) {
+              val = closest.getAttribute(attr);
+            }
+          }
+          return val === undefined ? null : val;
         };
 
         const targetAttr = getAttr('data-target');
         let targetStr = (targetAttr || '').replace(/[^\d.-]/g, '');
+        if (targetStr === '') {
+          targetStr = (valueEl.innerText || '').replace(/[^\d.-]/g, '');
+        }
         const target = targetStr !== '' ? parseFloat(targetStr) : 100;
         
         const startAttr = getAttr('data-start');
@@ -55,8 +65,8 @@
         const start = startStr !== '' ? parseFloat(startStr) : 0;
         
         const durationAttr = getAttr('data-duration');
-        const parsedDuration = durationAttr !== null && durationAttr !== '' ? parseInt(durationAttr, 10) : 2000;
-        const duration = Math.max(parsedDuration, 100);
+        const parsedDuration = (durationAttr !== null && durationAttr !== '') ? parseInt(durationAttr, 10) : 2000;
+        const duration = Math.max(parsedDuration || 2000, 100);
         
         const prefix = getAttr('data-prefix') || '';
         const suffix = getAttr('data-suffix') || '';
@@ -128,11 +138,18 @@
       }, observerOptions);
 
       // Initialize all counters
-      counters.forEach(counter => {
+      counters.forEach(counterEl => {
         // Set initial state before animation
-        const valueEl = counter;
+        const valueEl = counterEl.querySelector('.uib-counter-value') || counterEl;
         const getAttr = (attr) => {
-          return counter.getAttribute(attr) || (counter.closest('[' + attr + ']')?.getAttribute(attr));
+          let val = counterEl.getAttribute(attr);
+          if (val === null) {
+            const closest = counterEl.closest('[' + attr + ']');
+            if (closest) {
+              val = closest.getAttribute(attr);
+            }
+          }
+          return val === undefined ? null : val;
         };
         const startAttr = getAttr('data-start');
         let startStr = (startAttr || '').replace(/[^\d.-]/g, '');
@@ -147,7 +164,7 @@
         
         valueEl.innerText = prefix + formatNumber(start, separator, decimals) + suffix;
 
-        observer.observe(counter);
+        observer.observe(counterEl);
       });
     }
   };
