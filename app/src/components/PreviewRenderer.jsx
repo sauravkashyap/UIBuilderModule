@@ -31,7 +31,13 @@ export function PreviewRenderer({ nodes }) {
     }
 
     // Add unique key
-    props.key = node.id || index;
+    // For counters, we need to force a re-render when properties change
+    // so the vanilla JS animation re-triggers
+    if (props.className && typeof props.className === 'string' && props.className.includes('uib-counter')) {
+      props.key = `${node.id || index}_${props['data-target']}_${props['data-start']}_${props['data-duration']}_${props['data-decimals']}_${props['data-prefix']}_${props['data-suffix']}_${props['data-separator']}`;
+    } else {
+      props.key = node.id || index;
+    }
 
     // Handle SVG specifically
     if (Tag === 'svg' && node.content) {
@@ -68,6 +74,25 @@ export function PreviewRenderer({ nodes }) {
 
     // If node has content (text or HTML) and no children
     if (node.content && (!node.children || node.children.length === 0)) {
+      // For number counters, dynamically display the final target in the builder
+      if (props.className && typeof props.className === 'string' && props.className.includes('uib-counter')) {
+        const target = parseFloat(props['data-target']) || 0;
+        const decimals = parseInt(props['data-decimals'], 10) || 0;
+        const prefix = props['data-prefix'] || '';
+        const suffix = props['data-suffix'] || '';
+        let separator = props['data-separator'];
+        if (separator === undefined) separator = ',';
+        
+        let integerPart = target.toFixed(decimals).split('.')[0];
+        const decimalPart = decimals > 0 ? '.' + target.toFixed(decimals).split('.')[1] : '';
+        
+        if (separator === ',') integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        else if (separator === '.') integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        else if (separator === ' ') integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        
+        return <Tag {...props}>{prefix + integerPart + decimalPart + suffix}</Tag>;
+      }
+
       if (typeof node.content === 'string' && node.content.trim().startsWith('<')) {
         return <Tag {...props} dangerouslySetInnerHTML={{ __html: node.content }} />;
       }

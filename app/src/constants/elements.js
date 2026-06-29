@@ -230,6 +230,25 @@ export const ELEMENT_CATEGORIES = [
             ]
           }
         ]
+      },
+      {
+        type: 'div',
+        label: 'Number Counter',
+        icon: '123',
+        isField: false,
+        content: '100+', // default display text in the builder
+        defaultProps: {
+          class: 'uib-counter',
+          'data-target': '100',
+          'data-start': '0',
+          'data-duration': '2000',
+          'data-prefix': '',
+          'data-suffix': '+',
+          'data-separator': ',',
+          'data-decimals': '0',
+          'data-trigger-once': 'true',
+          style: 'font-size: 3rem; font-weight: bold; line-height: 1;'
+        }
       }
     ]
   },

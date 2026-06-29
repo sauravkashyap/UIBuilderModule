@@ -1,0 +1,9 @@
+--- js/ui_page_builder_counter.js
++++ js/ui_page_builder_counter.js
+@@ -47,6 +47,8 @@
+         };
+ 
+         const targetAttr = getAttr('data-target');
++        console.log("Counter Debug:", { counterEl, targetAttr, closestTarget: counterEl.closest('[data-target]')?.getAttribute('data-target') });
+         let targetStr = (targetAttr || '').replace(/[^\d.-]/g, '');
+         const target = targetStr !== '' ? parseFloat(targetStr) : 100;

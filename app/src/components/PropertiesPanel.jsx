@@ -1400,6 +1400,120 @@ export function PropertiesPanel({
               </AccordionSection>
             )}
 
+            {/* Counter Settings */}
+            {classesArray.includes('uib-counter') && (
+              <AccordionSection title="Counter Settings" defaultOpen={true}>
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Target Number</label>
+                  <input 
+                    type="text"
+                    inputMode="numeric"
+                    className="sb-input"
+                    value={selectedNode.props?.['data-target'] ?? ''}
+                    placeholder="100"
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-target', e.target.value.replace(/[^\d.-]/g, ''))}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+                
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Start Number</label>
+                  <input 
+                    type="text"
+                    inputMode="numeric"
+                    className="sb-input"
+                    value={selectedNode.props?.['data-start'] ?? ''}
+                    placeholder="0"
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-start', e.target.value.replace(/[^\d.-]/g, ''))}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Animation Duration (ms)</label>
+                  <input 
+                    type="text"
+                    inputMode="numeric"
+                    className="sb-input"
+                    value={selectedNode.props?.['data-duration'] ?? ''}
+                    placeholder="2000"
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-duration', e.target.value.replace(/[^\d.-]/g, ''))}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
+                  <div className="form-group" style={{ flex: 1 }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Prefix</label>
+                    <input 
+                      type="text"
+                      className="sb-input"
+                      value={selectedNode.props?.['data-prefix'] ?? ''}
+                      onChange={(e) => updateNodeProperty(selectedNode.id, 'data-prefix', e.target.value)}
+                      style={{ width: '100%' }}
+                      placeholder="e.g. $"
+                    />
+                  </div>
+                  <div className="form-group" style={{ flex: 1 }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Suffix</label>
+                    <input 
+                      type="text"
+                      className="sb-input"
+                      value={selectedNode.props?.['data-suffix'] ?? ''}
+                      onChange={(e) => updateNodeProperty(selectedNode.id, 'data-suffix', e.target.value)}
+                      style={{ width: '100%' }}
+                      placeholder="e.g. +"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Thousands Separator</label>
+                  <select 
+                    className="sb-select" 
+                    value={selectedNode.props?.['data-separator'] ?? ','}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-separator', e.target.value)}
+                    style={{ width: '100%', padding: '6px' }}
+                  >
+                    <option value=",">Comma (,)</option>
+                    <option value=".">Dot (.)</option>
+                    <option value=" ">Space ( )</option>
+                    <option value="">None</option>
+                  </select>
+                </div>
+
+                <div className="form-group" style={{ marginTop: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Decimal Places</label>
+                  <input 
+                    type="text"
+                    inputMode="numeric"
+                    className="sb-input"
+                    value={selectedNode.props?.['data-decimals'] ?? ''}
+                    placeholder="0"
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-decimals', e.target.value.replace(/[^\d.-]/g, ''))}
+                    style={{ width: '100%' }}
+                  />
+                </div>
+
+                <div className="form-group" style={{ marginTop: '16px', display: 'flex', alignItems: 'center' }}>
+                  <input 
+                    type="checkbox" 
+                    id="counter-trigger-once"
+                    checked={selectedNode.props?.['data-trigger-once'] !== 'false'}
+                    onChange={(e) => updateNodeProperty(selectedNode.id, 'data-trigger-once', e.target.checked ? 'true' : 'false')}
+                    style={{ marginRight: '8px', cursor: 'pointer' }}
+                  />
+                  <label htmlFor="counter-trigger-once" style={{ marginBottom: 0, cursor: 'pointer', fontSize: '13px' }}>
+                    Animate only once (on scroll)
+                  </label>
+                </div>
+                
+                <div style={{ marginTop: '16px', padding: '12px', background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.3)', borderRadius: '6px', fontSize: '12px' }}>
+                  <strong>Note:</strong> Animations only run on the actual frontend page.
+                </div>
+              </AccordionSection>
+            )}
+
             {/* 4. Styles & Classes */}
             <AccordionSection title="Styles & Classes">
               {(classesArray.includes('uib-container') || classesArray.includes('uib-full-width')) && (

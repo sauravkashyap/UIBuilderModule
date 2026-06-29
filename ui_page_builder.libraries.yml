@@ -81,3 +81,11 @@ admin_styles:
   css:
     theme:
       css/ui-builder-admin.css: {}
+
+ui_page_builder_counter:
+  version: 1.0.1
+  js:
+    js/ui_page_builder_counter.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

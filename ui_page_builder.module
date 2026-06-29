@@ -293,6 +293,7 @@ function ui_page_builder_page_attachments(array &$attachments) {
   if (!\Drupal::service('router.admin_context')->isAdminRoute()) {
     $attachments['#attached']['library'][] = 'ui_page_builder/frontend_defaults';
     $attachments['#attached']['library'][] = 'ui_page_builder/ui_page_builder_slider';
+    $attachments['#attached']['library'][] = 'ui_page_builder/ui_page_builder_counter';
     $attachments['#attached']['library'][] = 'ui_page_builder/ui_page_builder_fontawesome';
     
     // Attach custom styles (UIB styles) only on the frontend, and attach it LAST.
