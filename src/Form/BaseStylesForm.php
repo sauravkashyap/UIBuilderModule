@@ -206,7 +206,7 @@ class BaseStylesForm extends ConfigFormBase {
           '#title' => $this->t('Upload Font File'),
           '#description' => $this->t('Allowed extensions: woff woff2 ttf'),
           '#upload_validators' => [
-            'file_validate_extensions' => ['woff woff2 ttf'],
+            'FileExtension' => ['extensions' => 'woff woff2 ttf'],
           ],
           '#upload_location' => 'public://ui_page_builder/fonts/',
         ];
