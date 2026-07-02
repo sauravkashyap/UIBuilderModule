@@ -63,6 +63,8 @@ export function StyleBuilder({ style, onSave, onBack }) {
   const [isGlobal, setIsGlobal] = useState(style.is_global || false);
   const [globalSelector, setGlobalSelector] = useState(style.global_selector || '');
 
+
+
   // Selector tree UI states
   const [editingNodePath, setEditingNodePath] = useState(null);
   const [editValue, setEditValue] = useState('');
@@ -429,6 +431,7 @@ export function StyleBuilder({ style, onSave, onBack }) {
           <div className="style-builder-tree">
             <div className="tree-header">Selectors & Modifiers</div>
             <SelectorTree 
+              rootLabel={style.isInstance ? 'Element' : 'Default'}
               data={data}
               selectedNodePath={selectedNodePath}
               setSelectedNodePath={setSelectedNodePath}

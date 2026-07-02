@@ -202,5 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </StrictMode>
     );
   }
+
 });
+
 

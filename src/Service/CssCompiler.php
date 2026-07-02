@@ -60,7 +60,8 @@ class CssCompiler {
 
     $directory = 'public://ui_page_builder';
     $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
-    $this->fileSystem->saveData($css, $directory . '/uib-styles.css', FileSystemInterface::EXISTS_REPLACE);
+    $default_theme = \Drupal::config('system.theme')->get('default');
+    $this->fileSystem->saveData($css, $directory . '/' . $default_theme . '_uib_styles.css', FileSystemInterface::EXISTS_REPLACE);
 
     // Flush asset caches if needed.
     \Drupal::service('library.discovery')->clearCachedDefinitions();
@@ -80,7 +81,7 @@ class CssCompiler {
   /**
    * Recursively compiles a style node.
    */
-  protected function compileNode($selector, $node, $is_global = FALSE) {
+  public function compileNode($selector, $node, $is_global = FALSE) {
     $css = "";
     
     // Process properties of the current node

@@ -510,6 +510,9 @@ class BaseStylesForm extends ConfigFormBase {
       '#limit_validation_errors' => [],
     ];
 
+
+
+
     return parent::buildForm($form, $form_state);
   }
 
@@ -558,7 +561,6 @@ class BaseStylesForm extends ConfigFormBase {
       }
     }
     $config->set('design_tokens', $design_tokens);
-    
     $config->save();
 
     // Trigger CSS file generation for overrides.
@@ -669,8 +671,9 @@ class BaseStylesForm extends ConfigFormBase {
 
     $directory = 'public://ui_page_builder';
     \Drupal::service('file_system')->prepareDirectory($directory, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY | \Drupal\Core\File\FileSystemInterface::MODIFY_PERMISSIONS);
-    $destination = $directory . '/base_styles.css';
-    \Drupal::service('file_system')->saveData($css, $destination, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
+    $default_theme = \Drupal::config('system.theme')->get('default');
+    $filename = $directory . '/' . $default_theme . '_base_styles.css';
+    \Drupal::service('file_system')->saveData($css, $filename, \Drupal\Core\File\FileSystemInterface::EXISTS_REPLACE);
     
     // Clear library cache to ensure the file is picked up.
     \Drupal::service('library.discovery')->clearCachedDefinitions();
